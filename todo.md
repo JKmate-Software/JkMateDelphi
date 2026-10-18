@@ -45,7 +45,9 @@ Ninguno de los skills se probó todavía de punta a punta sobre un change real.
 - [x] **Atributo de solo lectura** en `VCSN/`: control de versiones JEDI VCS; solo lectura = archivo
       no tomado. El agente pide el Check Out y nunca quita el atributo; al archivar lista los
       archivos para Check In y los nuevos para agregar.
-- [ ] El repo no tiene git: los respaldos de `jkmate-apply` van al scratchpad/`%TEMP%`. ¿Alcanza?
+- [ ] Git (2026-10-18): el repo está en `JKmate-Software/JkMateDelphi` (privado), pero `VCSN/` queda
+      afuera (JEDI VCS; tiene certificados `.key/.cer/.pfx` y `.ini` de conexión). Los respaldos de
+      `.pas/.dfm` de `jkmate-apply` siguen yendo al scratchpad/`%TEMP%`. ¿Alcanza?
 - [ ] `firebird-escritura` apunta a `FUTURO64NUEVO.FDB` en 10.0.0.32: confirmar que es la base de
       desarrollo y que está bien que el agente escriba ahí.
 - [ ] `DEV_INITIALS` en `.env`: confirmar que está completo.
@@ -84,8 +86,8 @@ Ninguno de los skills se probó todavía de punta a punta sobre un change real.
       `db_listar_bases()`.
 - [ ] **`docs/automatizacion-modificaciones-bd.md`**: adaptar (arquitectura del flujo de scripts con
       mcpFirebird); referencia la tarea #6018.
-- [ ] `.gitignore` (si el repo pasa a git): `.mcp.json`, `.env`, `delphi-build.json`,
-      `settings.local.json`, `workspace/*` salvo README, `*.dcu`, `__history`, `__recovery`.
+- [x] `.gitignore` + `.gitattributes` (LF): ignora `VCSN/`, `.mcp.json`, `.env`, `delphi-build.json`,
+      `settings.local.json`, `workspace/*` salvo README y binarios/temporales Delphi.
 
 ## 5. No portar / evaluar después
 
