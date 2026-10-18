@@ -1,0 +1,60 @@
+schema: spec-driven
+
+context: |
+  Sistema: JKMate (ERP de escritorio multi-cliente: ventas, compras, stock, fondos,
+  contabilidad, parque/funeraria, personal, factura electrónica AR/MX/PE/UY/CO, etc.).
+  Stack: Delphi 10 (VCL, Win32) + Firebird 3.0. Componentes TMS (TAdv*), JVCL, QuickReport, JkMt propios.
+  Código: VCSN/ = core compartido (Abm, UFormDialogo, UFormBotonera, ReportFormatoGeneral,
+  MiAccesoDb, Funciones, VarGlobales, UFabrica); VCSN/moduloXxx/ = formularios catalogados por
+  área de uso habitual (no es el exe: cada ModuloXxx.dpr arma su exe con VCSN/moduloXxx/UsesModuloXxx.pas,
+  que incluye formularios de otras carpetas; un formulario puede estar en varios exes);
+  VCSN/submoduloXxx/ = piezas reutilizables; VCSN/aplicvarias/ = utilitarios y servicios aparte.
+  Variantes por cliente vía directivas de compilación ({$IFDEF PRJ_PARQUE}, DOMICILIO_CONCALLE...);
+  defines por módulo y por cliente en delphi-defines.json (versionado).
+  Datos: SOLO vía TMiAccesoDb/TMiDataset (VCSN/MiAccesoDb.pas, IBX). Nada de TIBQuery/TFDQuery/ADO
+  en forms. Lógica de negocio pesada en stored procedures Firebird.
+  Formularios: 4 tipos (ABM, Diálogo, Proceso, Reporte) heredando del core y registrados con
+  Fabrica.Registrar. Convención obligatoria: docs/conventions/dfm-formularios.md (índice; las
+  partes por tipo de formulario están en docs/conventions/formularios/: leer solo las necesarias).
+  La base Firebird es compartida con JK3 web: un SP modificado puede tener consumidores en Delphi,
+  en otros SPs y en webservices JK3 (ver .claude/skills/_shared/impacto.md).
+  Encoding: .pas/.dfm en ANSI Windows-1252 + CRLF, DFM siempre en texto; docs/openspec en UTF-8.
+  Catálogo de BD (tablas, SPs, forms): MCP conocimiento-jkmate-mcp y asistente-jakemate-local.
+  Idioma: castellano en specs, identificadores y textos de UI.
+
+rules:
+  proposal:
+    - Indicar módulo(s) afectados (VCSN/moduloXxx) y si toca el core compartido (impacta a todos los exes)
+    - Indicar si aplica a todos los clientes o a una variante ({$IFDEF})
+    - Listar objetos de BD nuevos o modificados (tablas, columnas, SPs, triggers)
+    - Listar las unidades .pas/.dfm a crear o modificar, con su ruta bajo VCSN/ y su clase
+    - Si se modifica un objeto existente, listar en Impact sus consumidores (Delphi, SPs, JK3 web) con riesgo
+  design:
+    - Verificar en el catálogo (MCP) que tablas, columnas y SPs existan; si no se pudo, marcarlo como supuesto
+    - Reutilizar SPs/vistas existentes antes de crear nuevos
+    - Elegir tipo de formulario y clase base según docs/conventions/dfm-formularios.md
+    - SQL compatible con Firebird 3.0 (sin features de FB4/5 como INT128, DECFLOAT, TIME ZONE)
+  specs:
+    - Escenarios en términos de comportamiento visible para el usuario o resultado en BD
+  tasks:
+    - Separar tareas de BD (script SQL DDL/SP) de tareas Delphi (.pas/.dfm)
+    - Cada tarea de BD referencia su script en db-scripts/<change>/pendientes/NN-<nombre>.sql (SQL completo); las de BD van antes que las Delphi que las usan
+    - Incluir registro en el menú (Fabrica.Registrar) y permisos cuando haya formulario nuevo
+    - Cerrar cada grupo Delphi con "Compilar <proyecto> (cliente <c>)" por proyecto afectado (compilar-delphi.ps1 -Archivos; clientes de delphi-defines.json)
+    - Incluir una tarea final de verificación funcional manual por el desarrollador
+
+operations:
+  apply:
+    guidance:
+      - Usar el skill jkmate-apply (edición ANSI segura, compilación con dcc32, flujo de scripts de BD)
+      - Respetar encoding ANSI/CRLF y DFM de texto; no reescribir archivos completos si basta con editar
+      - No quitar el atributo de solo lectura de archivos de VCSN/ (no tomados en JEDI VCS: el Check Out lo hace el desarrollador)
+      - No tocar .dcu, __history ni __recovery
+      - Parámetros SQL (:X) o FormatStringDb/FormatFechaDb; nunca concatenar input sin escapar
+      - Transacciones con Db.BeginTransaction + try/except + Rollback
+      - Scripts SQL de cambios de BD en db-scripts/<change>/ (ver db-scripts/README.md); VCSN/.migraciones/ es histórico
+      - No ejecutar DDL ni escrituras contra bases reales sin confirmación explícita
+  archive:
+    guidance:
+      - Usar el skill jkmate-archive
+      - Listar los scripts SQL de db-scripts/<change>/aplicados/ que hay que aplicar en las bases de clientes

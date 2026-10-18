@@ -1,0 +1,40 @@
+{
+  "_leeme": "Copiar a delphi-build.json (local, no versionar) y completar. Lo usa el skill jkmate-apply (scripts/compilar-delphi.ps1) para compilar los modulos tocados por un change. Las rutas relativas se resuelven desde la raiz del repo (D:\\Desarrollo\\Delphi).",
+
+  "dcc32": "C:\\Program Files (x86)\\Embarcadero\\Studio\\18.0\\bin\\dcc32.exe",
+
+  "_salida": "Carpeta donde dcc32 deja .exe y .dcu de la compilacion de verificacion. Tiene que quedar FUERA de VCSN para no pisar los .dcu del repo. Admite variables de entorno (%TEMP%).",
+  "salida": "%TEMP%\\delphi-build",
+
+  "namespaces": "Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;System;Xml;Data;Datasnap;Web;Soap;Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Vcl.Shell;IBX;IW.Browser",
+
+  "_usarLibraryPathIDE": "true = suma el Library Path del IDE (registro HKCU\\Software\\Embarcadero\\BDS\\<versionBDS>\\Library\\Win32), igual que compila el IDE: TMS, JVCL, componentes JkMt y N:\\ (subst de VCSN). Requiere que esten montadas las unidades que usa (N:, O:...).",
+  "usarLibraryPathIDE": true,
+  "versionBDS": "18.0",
+
+  "_searchPaths": "Rutas extra, ANTES del Library Path del IDE. Se pasan a dcc32 como -U -I -R -O. Con usarLibraryPathIDE=false, poner aca todas las carpetas de VCSN y de componentes de terceros.",
+  "searchPaths": [],
+
+  "_argsExtra": "Argumentos adicionales para dcc32 (p. ej. \"-$D-\").",
+  "argsExtra": [],
+
+  "_proyectos": "Clave corta -> .dpr del modulo. 'uses' es el UsesModulo*.pas con los formularios y reportes del proyecto: con -Archivos el script busca cada unidad tocada en ese archivo y en el .dpr para saber que proyectos compilar (una unidad puede estar en varios). Sin 'uses' se busca solo en el .dpr. 'searchPaths' se suma a los globales.",
+  "proyectos": {
+    "central":           { "dpr": "D:\\ProyectosJakemate\\Todos\\ModuloCentral.dpr",           "uses": "VCSN\\modulocentral\\UsesModuloCentral.pas",                     "searchPaths": ["VCSN\\modulocentral"] },
+    "compras":           { "dpr": "D:\\ProyectosJakemate\\Todos\\ModuloCompras.dpr",           "uses": "VCSN\\modulocompras\\UsesModuloCompras.pas",                     "searchPaths": ["VCSN\\modulocompras"] },
+    "contabilidad":      { "dpr": "D:\\ProyectosJakemate\\Todos\\ModuloContabilidad.dpr",      "uses": "VCSN\\modulocontabilidad\\UsesModuloContabilidad.pas",           "searchPaths": ["VCSN\\modulocontabilidad"] },
+    "estadisticas":      { "dpr": "D:\\ProyectosJakemate\\Todos\\ModuloEstadisticas.dpr",      "uses": "VCSN\\moduloestadisticas\\UsesModuloEstadisticas.pas",           "searchPaths": ["VCSN\\moduloestadisticas"] },
+    "fondos":            { "dpr": "D:\\ProyectosJakemate\\Todos\\ModuloFondos.dpr",            "uses": "VCSN\\modulofondos\\UsesModuloFondos.pas",                       "searchPaths": ["VCSN\\modulofondos"] },
+    "funeraria":         { "dpr": "D:\\ProyectosJakemate\\Todos\\ModuloFuneraria.dpr",         "uses": "VCSN\\modulofuneraria\\UsesModuloFuneraria.pas",                 "searchPaths": ["VCSN\\modulofuneraria"] },
+    "integrador":        { "dpr": "D:\\ProyectosJakemate\\Todos\\ModuloIntegrador.dpr",                                                                                 "searchPaths": [] },
+    "parque":            { "dpr": "D:\\ProyectosJakemate\\Todos\\ModuloParque.dpr",            "uses": "VCSN\\moduloparque\\UsesModuloParque.pas",                       "searchPaths": ["VCSN\\moduloparque"] },
+    "personal":          { "dpr": "D:\\ProyectosJakemate\\Todos\\ModuloPersonal.dpr",          "uses": "VCSN\\modulopersonal\\UsesModuloPersonal.pas",                   "searchPaths": ["VCSN\\modulopersonal"] },
+    "serviciossociales": { "dpr": "D:\\ProyectosJakemate\\Todos\\ModuloServiciosSociales.dpr", "uses": "VCSN\\moduloserviciossociales\\UsesModuloServiciosSociales.pas", "searchPaths": ["VCSN\\moduloserviciossociales"] },
+    "stock":             { "dpr": "D:\\ProyectosJakemate\\Todos\\ModuloStock.dpr",             "uses": "VCSN\\modulostock\\UsesModuloStock.pas",                         "searchPaths": ["VCSN\\modulostock"] },
+    "ventas":            { "dpr": "D:\\ProyectosJakemate\\Todos\\ModuloVentas.dpr",            "uses": "VCSN\\moduloventas\\UsesModuloVentas.pas",                       "searchPaths": ["VCSN\\moduloventas"] },
+    "visitas":           { "dpr": "D:\\ProyectosJakemate\\Todos\\ModuloVisitas.dpr",           "uses": "VCSN\\modulovisitas\\UsesModuloVisitas.pas",                     "searchPaths": ["VCSN\\modulovisitas"] }
+  },
+
+  "_cliente": "Cliente para el que estas trabajando: una clave de 'clientes' en delphi-defines.json (versionado). Los defines de la compilacion son los comunes + los del modulo + los de este cliente. 'base' = sin defines de cliente. -Cliente lo pisa en una compilacion puntual.",
+  "cliente": "base"
+}

@@ -1,0 +1,39 @@
+{
+  "_leeme": "Defines de compilacion del equipo (versionado). Un proyecto se compila con comunes + modulos.<proyecto> + clientes.<cliente>. Las claves de 'modulos' son las de 'proyectos' en delphi-build.json; el cliente con el que se trabaja se elige en delphi-build.json ('cliente') o con -Cliente. 'base' = sin defines de cliente. Tomado de los .dproj y .optset de D:\\ProyectosJakemate\\Todos.",
+
+  "comunes": ["WEBBROWSER", "DELPHIXE", "DELPHIXE2", "D_XE2"],
+
+  "modulos": {
+    "central":           ["PRJ_MOD_CENTRAL"],
+    "compras":           ["PRJ_MOD_COMPRAS"],
+    "contabilidad":      ["PRJ_MOD_CONTABILIDAD"],
+    "estadisticas":      ["PRJ_MOD_ESTADISTICAS"],
+    "fondos":            ["PRJ_MOD_FONDOS"],
+    "funeraria":         ["PRJ_MOD_FUNERARIA"],
+    "integrador":        ["PRJ_MOD_INTEGRADOR"],
+    "parque":            ["PRJ_MOD_PARQUE"],
+    "personal":          ["PRJ_MOD_PERSONAL"],
+    "serviciossociales": ["PRJ_MOD_SERVICIOS_SOCIALES"],
+    "stock":             ["PRJ_MOD_STOCK"],
+    "ventas":            ["PRJ_MOD_VENTAS"],
+    "visitas":           ["PRJ_MOD_VISITAS"]
+  },
+
+  "clientes": {
+    "base": [],
+    "descanso": ["PRJ_DESCANSO", "PRJ_SERVICIOS_SOCIALES", "PRJ_FUNERARIA", "PRJ_PARQUE", "CON_CREDITO_COMPLETO", "PRJ_CONTROL_ASIG_COMP",
+                 "PRJ_EMITE_COMP_COBRANZAS", "DOMICILIO_CONCALLE", "PRJ_FINGER", "PRJ_INVERTIR"],
+    "honduras": ["PRJ_HONDURAS", "PRJ_ECUADOR", "PRJ_JVA", "PRJ_SERVICIOS_SOCIALES", "PRJ_FUNERARIA", "PRJ_PARQUE", "CON_CREDITO_COMPLETO",
+                 "PRJ_CONTROL_ASIG_COMP", "PRJ_EMITE_COMP_COBRANZAS", "DOMICILIO_SINCALLE", "PRJ_PIDE_CLIENTE"],
+    "jva":      ["PRJ_JVA", "PRJ_SERVICIOS_SOCIALES", "PRJ_FUNERARIA", "PRJ_PARQUE", "CON_CREDITO_COMPLETO", "PRJ_CONTROL_ASIG_COMP",
+                 "PRJ_EMITE_COMP_COBRANZAS", "DOMICILIO_CONCALLE", "PRJ_PIDE_CLIENTE"],
+    "medellin": ["PRJ_MEDELLIN", "PRJ_COLOMBIA", "PRJ_JVA", "PRJ_SIN_BASE", "PRJ_SERVICIOS_SOCIALES", "PRJ_FUNERARIA", "PRJ_PARQUE",
+                 "CON_CREDITO_COMPLETO", "PRJ_CONTROL_ASIG_COMP", "PRJ_EMITE_COMP_COBRANZAS", "PRJ_CONPAGODISCONTINUO", "DOMICILIO_SINCALLE",
+                 "PRJ_INVERTIR", "PRJ_PIDE_CLIENTE"],
+    "plenitud": ["PRJ_APOGEO", "PRJ_COLOMBIA", "PRJ_JVA", "PRJ_SIN_BASE", "PRJ_SERVICIOS_SOCIALES", "PRJ_FUNERARIA", "PRJ_PARQUE",
+                 "CON_CREDITO_COMPLETO", "PRJ_CONTROL_ASIG_COMP", "PRJ_EMITE_COMP_COBRANZAS", "PRJ_CONPAGODISCONTINUO", "DOMICILIO_SINCALLE",
+                 "PRJ_INVERTIR", "PRJ_PIDE_CLIENTE"],
+    "santa-rosa": ["PRJ_SANTA_ROSA", "PRJ_CATEDRAL", "PRJ_ECUADOR", "PRJ_SERVICIOS_SOCIALES", "PRJ_FUNERARIA", "PRJ_PARQUE", "CON_CREDITO_COMPLETO",
+                   "PRJ_CONTROL_ASIG_COMP", "PRJ_EMITE_COMP_COBRANZAS", "DOMICILIO_SINCALLE", "PRJ_PIDE_CLIENTE"]
+  }
+}

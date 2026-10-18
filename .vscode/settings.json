@@ -1,0 +1,27 @@
+{
+  // Archivos Delphi (.pas, .dfm, .dpr, .inc): ANSI Windows-1252, como los guarda el IDE
+  "files.encoding": "iso88591",
+  "files.eol": "\r\n",
+  "files.autoGuessEncoding": false,
+
+  // Archivos que deben seguir en UTF-8 (openspec, docs, config)
+  "[markdown]": {
+    "files.encoding": "utf8",
+    "files.eol": "\n"
+  },
+  // SKILL.md, *.prompt.md, *.instructions.md, *.agent.md: VS Code les asigna
+  // lenguajes propios (no "markdown"), así que necesitan su propia excepción
+  "[skill][prompt][instructions][chatagent]": {
+    "files.encoding": "utf8",
+    "files.eol": "\n"
+  },
+  "[json]": {
+    "files.encoding": "utf8"
+  },
+  "[jsonc]": {
+    "files.encoding": "utf8"
+  },
+  "[yaml]": {
+    "files.encoding": "utf8"
+  }
+}

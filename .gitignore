@@ -1,0 +1,32 @@
+# Código del ERP: se versiona en JEDI VCS, no acá. Además trae certificados
+# (.key/.cer/.pfx), .ini con datos de conexión y binarios.
+/VCSN/
+
+# Configuración local y credenciales (versionar solo los .example)
+.env
+.mcp.json
+delphi-build.json
+.claude/settings.local.json
+
+# Insumos temporales del change en curso (excels, capturas, PDFs)
+/workspace/*
+!/workspace/README.md
+
+# Salida de compilación y temporales de Delphi (por si alguno queda fuera de VCSN)
+*.dcu
+*.exe
+*.dll
+*.map
+*.identcache
+*.local
+*.dsk
+*.~*
+__history/
+__recovery/
+
+# Grafo de graphify
+graphify-out/
+
+# Sistema
+Thumbs.db
+desktop.ini

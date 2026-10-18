@@ -1,0 +1,2 @@
+# Los archivos versionados (md, json, yaml, ps1) se guardan en LF, como están en disco.
+* text=auto eol=lf
