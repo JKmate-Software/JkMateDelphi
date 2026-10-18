@@ -45,12 +45,13 @@ Ninguno de los skills se probó todavía de punta a punta sobre un change real.
 - [x] **Atributo de solo lectura** en `VCSN/`: control de versiones JEDI VCS; solo lectura = archivo
       no tomado. El agente pide el Check Out y nunca quita el atributo; al archivar lista los
       archivos para Check In y los nuevos para agregar.
-- [ ] Git (2026-10-18): el repo está en `JKmate-Software/JkMateDelphi` (privado), pero `VCSN/` queda
+- [x] Git (2026-10-18): el repo está en `JKmate-Software/JkMateDelphi` (privado), pero `VCSN/` queda
       afuera (JEDI VCS; tiene certificados `.key/.cer/.pfx` y `.ini` de conexión). Los respaldos de
-      `.pas/.dfm` de `jkmate-apply` siguen yendo al scratchpad/`%TEMP%`. ¿Alcanza?
+      `.pas/.dfm` de `jkmate-apply` siguen yendo al scratchpad/`%TEMP%`: alcanza, y además el
+      programador puede volver atrás con JEDI VCS.
 - [ ] `firebird-escritura` apunta a `FUTURO64NUEVO.FDB` en 10.0.0.32: confirmar que es la base de
       desarrollo y que está bien que el agente escriba ahí.
-- [ ] `DEV_INITIALS` en `.env`: confirmar que está completo.
+- [x] `DEV_INITIALS` en `.env`: completo.
 
 ## 3. Arreglar archivos copiados del otro repo
 
