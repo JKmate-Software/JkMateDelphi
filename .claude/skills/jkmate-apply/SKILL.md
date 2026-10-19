@@ -53,6 +53,11 @@ bytes no UTF-8 y, en uno ASCII, escribirían UTF-8 si el texto nuevo tiene acent
 | Archivo con acentos (Edit lo rechaza) o texto nuevo con acentos | `<scripts>\editar-ansi.ps1 -Archivo <a> -Viejo <v.txt> -Nuevo <n.txt>`, con los borradores escritos con Write en el scratchpad |
 | Archivo nuevo | Borrador UTF-8 con Write en el scratchpad, después `editar-ansi.ps1 -Archivo <a> -Crear -Nuevo <borrador>` |
 
+Los borradores llevan extensión `.txt` (`FichaX.pas.txt`): el hook `PreToolUse`
+`.claude/hooks/proteger-encoding-delphi.js` bloquea Write sobre cualquier `.pas`/`.dfm`/`.dpr`/`.dpk`/`.inc`
+y Edit/MultiEdit con texto nuevo no ASCII en esos archivos. Si te bloquea, no lo esquives con un
+comando de shell: usá `editar-ansi.ps1`.
+
 - En el **`.dfm`**, nunca un carácter no ASCII: se escribe `'Descripci'#243'n'` (tabla en
   `docs/conventions/formularios/general.md` §2.1). `editar-ansi.ps1` lo rechaza si lo intentás.
 - En el **`.pas`**, preferí también `#243` en literales nuevos y comentarios sin acentos; si hace falta

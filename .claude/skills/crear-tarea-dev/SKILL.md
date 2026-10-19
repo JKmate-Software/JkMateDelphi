@@ -1,120 +1,127 @@
 ---
 name: crear-tarea-dev
-description: "Arma y envía tareas (asignaciones) para desarrolladores del ERP Delphi JKMate (VCSN) usando el MCP de tickets JakeMate (tickets-jkmate-mcp), con crear_tarea. Usar SIEMPRE que el usuario pida crear, armar, redactar o cargar una 'tarea' para un desarrollador, asignar trabajo a alguien del equipo dev, convertir un ticket en trabajo interno de desarrollo, o pedir algo como 'necesito que Fulano implemente X' o 'carguemos esto como tarea'. Importante: una TAREA no es un TICKET — la tarea es el equivalente interno para desarrolladores (con resumen, análisis, criterios de aceptación, goals/no-goals y specs técnicas como unidades .pas/.dfm, clase del formulario, módulo, variante {$IFDEF}, tablas y stored procedures), mientras que el ticket es el reclamo/pedido del cliente. Si el usuario dice 'tarea' o 'asignación' en este contexto, usar esta skill incluso si no menciona explícitamente el MCP."
+description: "Arma y envía tareas (asignaciones) del equipo del ERP Delphi JKMate (VCSN) usando el MCP de tickets JakeMate (tickets-jkmate-mcp), con crear_tarea. Usar SIEMPRE que el usuario pida crear, armar, redactar o cargar una 'tarea' o 'asignación' para alguien del equipo: desarrollo ('necesito que Fulano implemente X', con unidades .pas/.dfm, módulo, variante {$IFDEF}, tablas y SPs), especificación para el analista ('tarea para redactar la spec de...'), análisis de datos para detectar un error ('tarea para investigar por qué da mal el saldo'), verificación de comportamiento ('fijate si el form X valida Y'), asistencia recurrente (tarea contenedora de la semana/mes para pedidos de un cliente o área, y anotar pedidos en ella), administrativa (reunión con el cliente, reunión de trabajo, capacitación), o de herramienta interna (MCP, skill, script u otro repo propio). También al convertir un ticket en trabajo interno. Importante: una TAREA no es un TICKET — la tarea es el trabajo interno del equipo, el ticket es el reclamo/pedido del cliente. Si el usuario dice 'tarea' o 'asignación' en este contexto, usar esta skill incluso si no menciona explícitamente el MCP."
 ---
 
-# Crear tarea para desarrollador (JakeMate, ERP Delphi)
+# Crear tarea (JakeMate, ERP Delphi)
 
-Arma una tarea interna de desarrollo — el análogo a un ticket pero dirigido a un desarrollador — y la
-envía con `crear_tarea` del MCP de tickets (ver `.claude/skills/_shared/tickets-y-tareas.md`).
+Arma una tarea interna — el análogo a un ticket pero dirigido a alguien del equipo — y la envía con
+`crear_tarea` del MCP de tickets (ver `.claude/skills/_shared/tickets-y-tareas.md`).
 
 **Una tarea no es un ticket.** El ticket es el reclamo/pedido tal como llega del cliente; la tarea es
-el trabajo real que un desarrollador va a ejecutar, con el análisis y las especificaciones que
-necesita para no tener que ir a buscar contexto a otro lado. Una tarea puede o no estar asociada a un
-ticket (`NRO_TICKET`).
+el trabajo real que alguien del equipo va a ejecutar, con el contexto que necesita para no tener que
+ir a buscarlo a otro lado. Una tarea puede o no estar asociada a un ticket (`NRO_TICKET`).
 
-Crear una tarea es una acción visible para otra persona (le aparece asignada a un desarrollador real)
-— no es local ni reversible con un simple undo. Por eso el flujo siempre termina con una confirmación
-del usuario antes de invocar `crear_tarea`.
+**No todas las tareas son de desarrollo.** El formato de la descripción depende del tipo de tarea:
+una tarea para que el analista escriba una especificación, una investigación de datos o una reunión
+necesitan secciones distintas a las de una tarea de implementación. Por eso hay una plantilla por
+tipo en `references/`.
+
+Crear una tarea es una acción visible para otra persona (le aparece asignada a alguien real) — no es
+local ni reversible con un simple undo. Por eso el flujo siempre termina con una confirmación del
+usuario antes de invocar `crear_tarea`.
 
 ## Flujo
 
 1. Reunir contexto (desde un ticket, desde un pedido libre, o ambos)
-2. Verificar contra el código y la base los objetos concretos que se mencionen
-3. Redactar el documento completo en Markdown, sin límite de extensión — va tal cual al campo `DESCRIPCION`
-4. Completar los campos del MCP, preguntando lo que falte
-5. Mostrar todo al usuario y confirmar
-6. Llamar `crear_tarea` e informar el resultado
+2. Clasificar la tarea y leer la plantilla que corresponde
+3. Verificar contra el código y la base los objetos concretos que se mencionen (si la plantilla lo pide)
+4. Redactar el documento completo en Markdown con esa plantilla — va tal cual al campo `DESCRIPCION`
+5. Completar los campos del MCP, preguntando lo que falte
+6. Mostrar todo al usuario y confirmar
+7. Llamar `crear_tarea` e informar el resultado
 
 ### 1. Reunir contexto
 
 - **Si el usuario da un número de ticket**: traelo según "Traer un ticket" de
-  `_shared/tickets-y-tareas.md`. Usar esa info como base del análisis, y luego pasar `NRO_TICKET` en
+  `_shared/tickets-y-tareas.md`. Usar esa info como base, y luego pasar `NRO_TICKET` en
   `crear_tarea` para dejar la tarea asociada.
+- **Buscar análisis previos del ticket** en `docs/explorations/<ticket>-*` (p. ej. el de
+  `jkmate-ticket-validate`), `docs/validaciones-cliente/` y `openspec/changes/`: si existen, usarlos
+  como fuente y citarlos en Referencias.
 - **Si viene de `jkmate-explore` o de un change de OpenSpec**: usar el brief, lo que cristalizó y las
   unidades/SPs ya ubicados; no repetir la investigación.
-- **Si el usuario describe el trabajo directamente** ("necesito que se agregue tal columna al listado
-  X"): trabajar con eso. No hace falta forzar un ticket si no existe.
-- **Si faltan datos clave para escribir criterios de aceptación con sentido** (qué se espera que pase,
-  qué NO debe romperse, qué formulario/proceso puntual, para qué clientes), preguntar al usuario en
-  lugar de inventar. Es preferible una pregunta corta a una tarea vaga que el desarrollador no pueda
+- **Si el usuario describe el trabajo directamente**: trabajar con eso. No hace falta forzar un
+  ticket si no existe.
+- **Si faltan datos clave para escribir el resultado esperado o los criterios con sentido** (qué se
+  espera que pase, qué NO debe romperse, qué formulario puntual, para qué clientes), preguntar al
+  usuario en lugar de inventar. Es preferible una pregunta corta a una tarea vaga que nadie pueda
   ejecutar.
 
-### 2. Verificar objetos mencionados
+### 2. Clasificar la tarea
 
-Cuando el pedido nombra formularios, listados, reportes, tablas o procedures, no confiar en el nombre
-tal cual lo dice el usuario (puede estar mal escrito, desactualizado, o ser el título del menú y no
-el nombre interno). Confirmarlo antes de escribirlo en la tarea:
+Elegir el tipo según el trabajo que va a hacer quien recibe la tarea (no según el pedido del cliente:
+un ticket que termina en desarrollo puede generar primero una tarea de especificación o de análisis
+de datos).
 
-- **Formularios Delphi**: según `.claude/skills/_shared/ubicar-en-vcsn.md` — unidad `.pas`/`.dfm`,
-  clase, tipo, módulo, y si el código relevante está bajo una variante `{$IFDEF}`.
-- **Tablas, SPs, vistas**: con el catálogo y la base según `.claude/skills/_shared/firebird-mcp.md`
-  (`db_buscar_exacto` / `db_buscar_texto`, `db_codigo_fuente`, o un `SELECT` puntual por
-  `firebird-lectura`).
-- **Consumidores**: si la tarea implica modificar un objeto existente, sumar lo que encuentre
-  `_shared/impacto.md` (Delphi + BD + JK3 web) para que el desarrollador sepa qué más puede romperse.
+| Tipo | Señales | Plantilla |
+|---|---|---|
+| Desarrollo | implementar, agregar campo/columna/control, modificar un formulario, un SP o un reporte, corregir un error ya diagnosticado | [references/plantilla-desarrollo.md](references/plantilla-desarrollo.md) |
+| Especificación | especificar, redactar la spec, armar el change/propuesta, definir alcance, validar con el cliente, cotizar | [references/plantilla-especificacion.md](references/plantilla-especificacion.md) |
+| Análisis de datos | investigar, detectar por qué, revisar datos, diferencias de saldos/importes, "el dato da mal", encontrar registros afectados | [references/plantilla-analisis-datos.md](references/plantilla-analisis-datos.md) |
+| Verificación de comportamiento | "¿valida...?", "¿controla...?", "¿qué pasa si...?", "fijate si...", consultas de compañeros o soporte sobre cómo funciona algo, sin error con datos concretos | [references/plantilla-verificacion.md](references/plantilla-verificacion.md) |
+| Asistencia recurrente | "registrar pedidos de asistencia", bolsa de horas, soporte de la semana/del mes, "dura toda la semana", pedidos chicos y frecuentes de un cliente o área (arreglos de datos, consultas); también anotar un pedido en esa tarea | [references/plantilla-asistencia-recurrente.md](references/plantilla-asistencia-recurrente.md) |
+| Administrativa | reunión con el cliente, reunión de trabajo, llamada, capacitación, presentación, relevamiento | [references/plantilla-administrativa.md](references/plantilla-administrativa.md) |
+| Herramienta interna | este repo de skills/OpenSpec, repos propios en `D:\Desarrollo\_Repos\` u otra ruta, servidor MCP, skill, hook, script, plugin o tooling del equipo (no código de `VCSN/`) | [references/plantilla-herramienta-interna.md](references/plantilla-herramienta-interna.md) |
 
-Esto evita que la tarea quede con nombres inventados y le da al desarrollador referencias exactas y
-accionables. Si el objeto no se encuentra, decirlo — no seguir como si existiera.
+Leer **solo** la plantilla del tipo elegido: trae la estructura de la descripción, si hace falta
+verificar objetos y el tipo de asignación sugerido.
 
-### 3. Documento completo (va directo a `DESCRIPCION`)
+Si las señales son ambiguas (p. ej. "revisá el formulario X" puede ser análisis o desarrollo),
+preguntar al usuario. En la confirmación (paso 6) mostrar siempre "Tipo detectado: X" para que pueda
+corregirlo.
 
-Redactar el documento completo en Markdown, sin límite de caracteres — es el mismo texto que se le
-muestra al usuario para revisar y el que se manda tal cual en `DESCRIPCION` (no hay que comprimirlo
-ni resumirlo). Usar esta estructura:
+**Si ningún tipo encaja**, usar la plantilla más cercana y avisarlo en la confirmación ("No encaja
+exactamente en ningún tipo; usé la plantilla de X"). Si ninguna se acerca, usar esta estructura
+mínima:
 
 ```markdown
 ## Resumen
 [Qué hay que hacer, en 2-3 líneas]
 
-## Análisis
-[Contexto: por qué hace falta, qué comportamiento actual hay, qué lo dispara]
+## Contexto
+[Por qué hace falta]
 
-## Objetivos
-- [Qué tiene que lograr la tarea]
-
-## Fuera de alcance
-- [Qué explícitamente NO incluye esta tarea, para evitar scope creep]
-
-## Mockup del layout
-[Solo si la tarea implica un cambio visual — un control nuevo, una fila movida, un layout
-reordenado. Dibujar ÚNICAMENTE la parte afectada del formulario, no la pantalla completa.]
-
-## Criterios de aceptación
-- [Condición verificable 1]
-- [Condición verificable 2]
-
-## Especificaciones técnicas
-- Formulario: [título del menú] -> [unidad .pas/.dfm verificada] ([clase], [tipo: ABM/Diálogo/Proceso/Reporte])
-- Módulo(s): [VCSN/moduloXxx] [aclarar si toca el core compartido]
-- Clientes: [todos / solo variante {$IFDEF ...}]
-- Procedure(s) y tablas: [nombres verificados; nuevo o modificado]
-- Impacto: [otros formularios, SPs o webservices JK3 que usan lo que se modifica]
-- [Cualquier otro detalle concreto: columna, evento, parámetro]
+## Resultado esperado
+- [Qué tiene que existir o estar resuelto al terminar]
 
 ## Referencias
 - Ticket asociado: #[nro] (si aplica)
-- Change de OpenSpec: [nombre] (si aplica)
 ```
 
-No todas las secciones son obligatorias siempre — si no hay nada fuera de alcance que valga la pena
-aclarar, o no hay ticket, se omite esa sección. Lo que sí importa es que Resumen y Criterios de
-aceptación estén siempre, porque son lo mínimo con lo que un desarrollador puede arrancar a trabajar.
+### 3. Verificar objetos mencionados
 
-**Mockup del layout — solo cuando hay cambio visual.** Si la tarea agrega/mueve/reordena algún
-control visible en un formulario, incluir esta sección con un mockup de esa parte puntual del
-formulario (la fila, el panel o la banda del reporte afectada, no la pantalla entera). Si la tarea es
-puramente de backend (procedure, lógica sin impacto visual), omitir la sección directamente.
+Solo si la plantilla del tipo lo indica. Cuando el pedido nombra formularios, listados, reportes,
+tablas o procedures, no confiar en el nombre tal cual lo dice el usuario (puede estar mal escrito,
+desactualizado, o ser el título del menú y no el nombre interno). Confirmarlo antes de escribirlo en
+la tarea:
 
-El mockup va **siempre en ASCII art puro** (`+ - | > <` y similares, solo caracteres del rango
-ASCII básico) — nunca caracteres de dibujo de caja Unicode (`┌┐└┘─│`), emojis, ni flechas Unicode
-(`→ ▼ ✓`).
+- **Formularios Delphi**: según `.claude/skills/_shared/ubicar-en-vcsn.md` — unidad `.pas`/`.dfm`,
+  clase, tipo, módulo y ejecutables que la incluyen, y si el código relevante está bajo una variante
+  `{$IFDEF}`.
+- **Tablas, SPs, vistas**: con el catálogo y la base según `.claude/skills/_shared/firebird-mcp.md`
+  (`db_buscar_exacto` / `db_buscar_texto`, `db_codigo_fuente`, o un `SELECT` puntual por
+  `firebird-lectura`).
+- **Consumidores**: si la tarea implica modificar un objeto existente, sumar lo que encuentre
+  `_shared/impacto.md` (Delphi + BD + JK3 web) para que quien la reciba sepa qué más puede romperse.
 
-**Charset ISO-8859-1: aplica a TODO el documento, no solo al mockup.** La base de datos donde
-queda cargada la tarea usa charset ISO-8859-1 — cualquier carácter fuera de ese rango se guarda
-corrupto o como `?`, en cualquier sección (Resumen, Análisis, Objetivos, etc.), no solo en el
-mockup. Ya pasó: flechas `→` sueltas en prosa normal ("X → Y") se guardaron como "X ? Y". Evitar en
-todo el texto:
+Si el objeto no se encuentra, decirlo — no seguir como si existiera.
+
+### 4. Documento completo (va directo a `DESCRIPCION`)
+
+Redactar el documento completo en Markdown con la estructura de la plantilla, sin límite de
+caracteres — es el mismo texto que se le muestra al usuario para revisar y el que se manda tal cual
+en `DESCRIPCION` (no hay que comprimirlo ni resumirlo).
+
+No todas las secciones de una plantilla son obligatorias siempre: cada plantilla marca cuáles son el
+mínimo. Las demás se omiten si no aportan.
+
+El título va en `NOMBRE` (máx. 200 caracteres) — no lo repitas dentro de `DESCRIPCION`.
+
+**Charset ISO-8859-1: aplica a TODO el documento y al `NOMBRE`.** La base de datos donde queda
+cargada la tarea usa charset ISO-8859-1 — cualquier carácter fuera de ese rango se guarda corrupto o
+como `?`, en cualquier sección. Ya pasó: flechas `→` sueltas en prosa normal ("X → Y") se guardaron
+como "X ? Y". Evitar en todo el texto:
 
 - Flechas Unicode (`→ ⇒ ▶`) — usar `->` en su lugar.
 - Emojis y caracteres de dibujo de caja (`┌┐└┘─│✓★`).
@@ -124,42 +131,44 @@ todo el texto:
 
 Tildes y ñ normales (á, é, í, ó, ú, ñ, ¿, ¡) sí están en ISO-8859-1 y no hay problema en usarlas.
 
-El título va en `NOMBRE` (máx. 200 caracteres) — no lo repitas dentro de `DESCRIPCION`.
-
-### 4. Completar los campos del MCP
+### 5. Completar los campos del MCP
 
 Campos de `crear_tarea` y cómo resolverlos:
 
-- `NOMBRE` (obligatorio): título corto y específico, no genérico ("Agregar validación de CUIT en la
-  ficha de Clientes", no "Arreglo formulario").
+- `NOMBRE` (obligatorio): título corto y específico, que deje claro el tipo de trabajo ("Agregar
+  validación de CUIT en la ficha de Clientes", "Analizar diferencia de saldos en la cuenta corriente
+  del cliente 1023", "Reunión con Plenitud por conciliación de pasivos", no "Ticket 74486").
 - `COD_DESARROLLADOR` (obligatorio): si el usuario nombró a la persona pero no el código, llamar
-  `listar_desarrolladores` y confirmar cuál es. Si no dijo a quién asignarla, preguntar — no asumir un
-  desarrollador.
+  `listar_desarrolladores` y confirmar cuál es. Si no dijo a quién asignarla, preguntar — no asumir.
 - `NRO_TICKET`: solo si hay ticket asociado (paso 1).
-- `PRIORIDAD`, `HORAS_ESTIMADAS`, `COD_TIPO_ASIGNACION_JK3`, `COD_EMPRESA`, `COD_DESARROLLADOR_RESP`:
-  preguntar al usuario los que no haya dado y sean relevantes para este caso, en vez de completarlos
-  con un valor por defecto inventado. Para `COD_TIPO_ASIGNACION_JK3`, si no está claro cuál
-  corresponde, llamar `listar_tipos_asignacion` y ofrecer las opciones. No hace falta preguntar por
-  todos los campos si el usuario ya fue específico (ej. si dijo "es urgente, 3 días de laburo", ya
-  cubrió prioridad y horas).
+- `COD_TIPO_ASIGNACION_JK3`: proponer el sugerido por la plantilla y confirmarlo con el usuario. Si
+  no está claro, llamar `listar_tipos_asignacion` y ofrecer las opciones.
+- `FECHA_COMPROMISO`: obligatorio de hecho en las administrativas (es la fecha de la reunión); en el
+  resto, solo si el usuario la da.
+- `PRIORIDAD`, `HORAS_ESTIMADAS`, `COD_EMPRESA`, `COD_DESARROLLADOR_RESP`: preguntar al usuario los
+  que no haya dado y sean relevantes para este caso, en vez de completarlos con un valor por defecto
+  inventado. No hace falta preguntar por todos si el usuario ya fue específico (ej. "es urgente, 3
+  días de laburo" ya cubre prioridad y horas).
 - `COD_DESARROLLADOR_CREA`: no completar este campo salvo que el usuario lo pida explícitamente — es
   un valor interno en estado transitorio (ver descripción del parámetro), no representa realmente a
   quién está usando el MCP ahora.
 - `ES_DESCANSO`: no aplica a este flujo (es para tiempo no laborable), dejar sin usar.
 
-### 5. Confirmar antes de crear
+### 6. Confirmar antes de crear
 
 Mostrarle al usuario:
 
-- El documento completo (paso 3), tal cual va a ir en `DESCRIPCION`, para que valide que el análisis
-  está bien.
-- `NOMBRE` y el resto de los campos resueltos (desarrollador, prioridad, ticket asociado, etc.)
+- **Tipo detectado** (y si se usó una plantilla aproximada o la estructura mínima).
+- El documento completo (paso 4), tal cual va a ir en `DESCRIPCION`.
+- `NOMBRE` y el resto de los campos resueltos (asignado, tipo de asignación, prioridad, horas,
+  ticket asociado, etc.)
 
 Pedir confirmación explícita antes de llamar `crear_tarea`. Si el usuario pide cambios, ajustar y
 volver a mostrar antes de enviar.
 
-### 6. Crear y confirmar resultado
+### 7. Crear y confirmar resultado
 
 Llamar `crear_tarea` con los campos confirmados. Informar al usuario el resultado (código de tarea
-creado si el MCP lo devuelve, desarrollador asignado, ticket asociado si corresponde). Si el código
-de tarea vuelve, mencioná que `jkmate-propose` puede partir de ese número para armar el change.
+creado si el MCP lo devuelve, a quién quedó asignada, ticket asociado si corresponde). En las tareas
+de desarrollo y especificación, si el código vuelve, mencionar que `jkmate-propose` puede partir de
+ese número para armar el change.

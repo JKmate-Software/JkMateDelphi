@@ -49,8 +49,15 @@ Ninguno de los skills se probó todavía de punta a punta sobre un change real.
       afuera (JEDI VCS; tiene certificados `.key/.cer/.pfx` y `.ini` de conexión). Los respaldos de
       `.pas/.dfm` de `jkmate-apply` siguen yendo al scratchpad/`%TEMP%`: alcanza, y además el
       programador puede volver atrás con JEDI VCS.
-- [ ] `firebird-escritura` apunta a `FUTURO64NUEVO.FDB` en 10.0.0.32: confirmar que es la base de
-      desarrollo y que está bien que el agente escriba ahí.
+- [ ] Bases (decidido 2026-10-18): sin distinción lectura/escritura; un registro de bases por usuario
+      y una base activa por repo, resueltos en mcpFirebird (change `multi-base-registry` en
+      `D:\Desarrollo\_Repos\mcpFirebird`, propuesto). Al implementarlo, en este repo:
+  - Reemplazar `firebird-lectura/escritura/<cliente>` de `.mcp.json` por un solo `firebird` con
+    `--bases` y `--activa .firebird-activa` (gitignorar `.firebird-activa`); actualizar `.mcp.json.example`.
+  - `delphi-build.json`: tomar `cliente` del campo `cliente` de la base activa en el registro.
+  - Skills (`_shared/firebird-mcp.md`, `jkmate-apply`, `explore`, etc.): server único, parámetro `base`
+    para comparar bases; `proposal.md` registra la base del change y `jkmate-apply` avisa si no
+    coincide con la activa.
 - [x] `DEV_INITIALS` en `.env`: completo.
 
 ## 3. Arreglar archivos copiados del otro repo
@@ -58,35 +65,40 @@ Ninguno de los skills se probó todavía de punta a punta sobre un change real.
 - [ ] `.mcp.json.example` es copia del de JK3: trae `jk3-ALIAS` (ADA-JK3-FS, no aplica acá) y
       `firebird-test`. Reescribirlo para este repo: `firebird-lectura`, `firebird-escritura` y un
       ejemplo de `firebird-<cliente>`, con password `***`.
-- [ ] `VCSN/` tiene copias propias de los skills `openspec-*` en `.claude/`, `.agents/`, `.codex/`,
-      `.trae/`. Decidir si se borran (la raíz del repo es `D:\Desarrollo\Delphi`) para que no haya
-      dos juegos distintos si se abre Claude desde `VCSN`.
+- [x] `VCSN/` tenía copias propias de los skills `openspec-*` en `.claude/`, `.agents/`, `.codex/`,
+      `.trae/`: borradas el 2026-10-19 (con sus carpetas, que solo tenían `skills/`). Los skills
+      viven solo en la raíz `D:\Desarrollo\Delphi`; abrir Claude desde ahí, no desde `VCSN`.
 
 ## 4. Portar del otro repo (recomendado)
 
-- [ ] **`CLAUDE.md` raíz** (o `AGENTS.md`): qué es el repo, estructura VCSN, regla "Seguridad de
-      datos" (hoy solo está en `db-scripts/README.md` y en los skills), encoding ANSI/CRLF y uso de
-      `editar-ansi.ps1`, archivos de solo lectura, MCP servers, "la documentación va en `docs/`".
-      Tomar como modelo las secciones de `Jk3OpenSpec/CLAUDE.md` (MCP servers, Documentación,
-      Seguridad de datos); no copiar lo de JK3-ADA/VFS/Z:.
-- [ ] **`.claude/settings.json`** versionado:
-  - `enabledPlugins: { "convenciones-jkmate@Jk3PluginClaude": true }` + `extraKnownMarketplaces`
-    (los skills referencian `convenciones-jkmate:firebird-conventions` y `agent-safety-conventions`).
-  - Opcional: un hook `PreToolUse` que bloquee Edit/Write sobre `VCSN/**/*.pas|dfm` cuando el texto
-    nuevo tenga caracteres no ASCII (forzaría `editar-ansi.ps1`). Modelo: `.claude/hooks/` del otro repo.
-- [ ] **`docs/conventions/preferencias-formularios.md`** versión Delphi: decisiones de diseño
-      prescriptivas (qué control usar, validaciones, mensajes, BD-01 "la lógica va en la base")
-      con el formato `<ÁREA>-<NN>` del de JK3. Después referenciarlo desde `jkmate-propose` §8 y
-      `jkmate-apply` §1.
-- [ ] **`workspace/`** con su `README.md`: carpeta de insumos temporales (excels, capturas, PDFs)
-      para el change en curso; contenido no versionado.
-- [ ] **`README.md`** raíz: estructura, flujo de trabajo con los skills, setup inicial
-      (`.env`, `.mcp.json`, `delphi-build.json`, unidades `N:`/`O:`).
-- [ ] **`asistente-jakemate.json`** en la raíz (lo pide el MCP `asistente-jakemate-local` para
-      elegir base sin preguntar): mapear `desarrollo` y los clientes a los nombres de
-      `db_listar_bases()`.
-- [ ] **`docs/automatizacion-modificaciones-bd.md`**: adaptar (arquitectura del flujo de scripts con
-      mcpFirebird); referencia la tarea #6018.
+- [x] **`CLAUDE.md` raíz** (2026-10-19): repo y capas, estructura VCSN, flujo `jkmate-*`, edición
+      ANSI/CRLF con `editar-ansi.ps1`, solo lectura = JEDI VCS, Seguridad de datos, MCP servers,
+      documentación en `docs/`.
+- [x] **`.claude/settings.json`** versionado (2026-10-19): `enabledPlugins` +
+      `extraKnownMarketplaces` de `convenciones-jkmate@Jk3PluginClaude`.
+  - [x] Hook `PreToolUse` `.claude/hooks/proteger-encoding-delphi.js` (2026-10-19, Node): bloquea
+    Write sobre `.pas/.dfm/.dpr/.dpk/.inc` y Edit/MultiEdit con texto nuevo no ASCII en ellos; manda
+    a `editar-ansi.ps1`. Tests: `node .claude/hooks/proteger-encoding-delphi.test.js` (16 casos OK).
+    Falta probarlo en una sesión real (se carga al reiniciar Claude Code).
+- [x] **`preferencias-formularios.md`**: no se porta; en Delphi lo cubre
+      `docs/conventions/dfm-formularios.md` (decidido 2026-10-19).
+- [ ] **Convenciones de programación** (más adelante): documento en `docs/conventions/` con las
+      reglas de código Delphi (más allá de los formularios). Al crearlo, referenciarlo desde
+      `CLAUDE.md`, `openspec/config.yaml`, `jkmate-propose` y `jkmate-apply`.
+- [x] **`crear-tarea-dev` con plantillas por tipo** (2026-10-19): `SKILL.md` con clasificación por
+      tipo y las 7 plantillas de `references/` (incluidas verificación y asistencia recurrente);
+      desarrollo, especificación, análisis y verificación adaptadas a Delphi (unidad `.pas`/`.dfm`,
+      módulo, variante `{$IFDEF}`, `db-scripts/<change>/`).
+- [x] **`workspace/README.md`** (2026-10-19).
+- [x] **`README.md`** raíz (2026-10-19): estructura, flujo, setup (`.env`, mcpFirebird + `.mcp.json`,
+      `asistente-jakemate.json`, `delphi-build.json`, `subst` de `N:`/`O:`).
+- [x] **`asistente-jakemate.json`** (2026-10-19): `.example` versionado y local gitignorado (los
+      nombres de base dependen del deploy de cada uno), con `default` y `desarrollo` -> `DESARROLLO`.
+  - [ ] Hoy el deploy solo tiene registrada `DESARROLLO`. Registrar en su `/admin` las bases de
+    clientes que hagan falta (plenitud, honduras, tepic...) y sumarlas a `entornos` con la clave de
+    `delphi-defines.json`.
+- [x] **`docs/automatizacion-modificaciones-bd.md`** (2026-10-19): adaptado (sin ADA/`jk3-*`, scripts
+      por change, `rollback/`, bases de clientes, nota sobre `multi-base-registry`).
 - [x] `.gitignore` + `.gitattributes` (LF): ignora `VCSN/`, `.mcp.json`, `.env`, `delphi-build.json`,
       `settings.local.json`, `workspace/*` salvo README y binarios/temporales Delphi.
 
