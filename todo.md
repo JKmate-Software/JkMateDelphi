@@ -95,8 +95,8 @@ Ninguno de los skills se probó todavía de punta a punta sobre un change real.
       `.mcp.json`, `delphi-build.json`, `subst` de `N:`/`O:`).
 - [x] ~~`asistente-jakemate.json`~~: descartado el 2026-10-20 (la elección de base la resuelve el
       registro de mcpFirebird); se borraron el `.example` y el local.
-- [x] **`docs/automatizacion-modificaciones-bd.md`** (2026-10-19, actualizado 2026-10-20 al modo
-      registro): sin ADA/`jk3-*`, scripts por change, `rollback/`, base destino explícita.
+- [x] ~~`docs/automatizacion-modificaciones-bd.md`~~ (2026-10-19): borrado el 2026-10-20, su contenido
+      quedó en `db-scripts/README.md`, `_shared/firebird-mcp.md`, `CLAUDE.md` y el setup del `README.md`.
 - [x] `.gitignore` + `.gitattributes` (LF): ignora `VCSN/`, `.mcp.json`, `.env`, `delphi-build.json`,
       `.firebird-activa`, `settings.local.json`, `workspace/*` salvo README y binarios/temporales Delphi.
 

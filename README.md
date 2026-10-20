@@ -71,8 +71,13 @@ lo pide y nunca quita el atributo de solo lectura.
      scripts confirmados; sin esa línea, los corrés a mano. No registres bases de producción.
    - Elegir la base activa del repo: pedíselo al agente ("usá la base honduras", tool
      `use-database`) o escribí el alias en `.firebird-activa` (gitignorado).
+   - El server corre con `node` contra el checkout local del fork, no con `npx` (bajaría el paquete
+     upstream). Nunca agregar `MCP_FIREBIRD_SKIP_SAFETY_CHECK`.
+   - Prueba: reiniciar Claude Code, verificar con `/mcp` que `firebird` está conectado y que
+     `list-databases` muestra las bases como válidas; lectura: `SELECT CURRENT_TIMESTAMP FROM RDB$DATABASE`.
 
-   Detalle: [docs/automatizacion-modificaciones-bd.md](docs/automatizacion-modificaciones-bd.md).
+   Flujo de scripts de BD: [db-scripts/README.md](db-scripts/README.md); uso del server desde los
+   skills: [.claude/skills/_shared/firebird-mcp.md](.claude/skills/_shared/firebird-mcp.md).
 
 4. **Compilación** (la usa `jkmate-apply`) — copiar `delphi-build.json.example` a
    `delphi-build.json`, revisar la ruta de `dcc32` y de cada `.dpr`
