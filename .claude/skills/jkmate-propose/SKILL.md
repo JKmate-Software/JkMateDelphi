@@ -51,7 +51,17 @@ siguientes se aplican sobre lo que generó.
 
 Si hay tarea y/o ticket, agregá como primeras líneas de `proposal.md` las que correspondan, con el
 formato de "Trazabilidad en proposal.md" de `_shared/tickets-y-tareas.md`. Sin números, no agregues
-nada.
+esas.
+
+Si el change tiene tasks de BD, agregá también (después de las de tarea/ticket, si las hay) la base
+del registro de mcpFirebird contra la que se desarrolla y se aplican los scripts:
+
+```
+**Base:** <alias> -- <archivo .fdb, de list-databases>
+```
+
+Por defecto `desarrollo`; otra (p. ej. la copia de un cliente) solo si el desarrollador lo indica.
+`jkmate-apply` escribe siempre en esa base y avisa si la activa es otra.
 
 ## 4. Alcance Delphi en proposal.md
 

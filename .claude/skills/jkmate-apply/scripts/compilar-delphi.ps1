@@ -2,8 +2,9 @@
   Compila un proyecto Delphi del repo con dcc32 para verificar un change (skill jkmate-apply).
   Lee la configuracion local de delphi-build.json (ver delphi-build.json.example) y los defines del
   equipo de delphi-defines.json (versionado), ambos en la raiz del repo. Defines de la compilacion:
-  comunes + modulos.<proyecto> + clientes.<cliente>, con el cliente de -Cliente o, si no se pasa,
-  el de "cliente" en delphi-build.json ('base' = sin defines de cliente).
+  comunes + modulos.<proyecto> + clientes.<cliente>. Cliente, en orden: -Cliente, "cliente" de
+  delphi-build.json (salvo "activa"), el campo "cliente" de la base activa de mcpFirebird (registro
+  --bases + archivo --activa del server "firebird" de .mcp.json) o 'base' (sin defines de cliente).
   Los .exe y .dcu van a la carpeta "salida" de la config, nunca a VCSN.
 
   Uso:
@@ -66,6 +67,39 @@ try {
 }
 $nombresClientes = @($defs.clientes.PSObject.Properties | ForEach-Object { $_.Name })
 
+# Cliente de la base activa de mcpFirebird: alias en el archivo --activa (default .firebird-activa)
+# y campo "cliente" de esa base en el registro --bases, ambos tomados del server "firebird" de
+# .mcp.json. Devuelve $null si no hay registro o base activa.
+function Cliente-BaseActiva {
+  $mcp = Join-Path $raiz '.mcp.json'
+  if (-not (Test-Path $mcp)) { return $null }
+  try { $args_ = @((Get-Content -Raw -Encoding UTF8 $mcp | ConvertFrom-Json).mcpServers.firebird.args) } catch { return $null }
+  $iBases = [Array]::IndexOf($args_, '--bases')
+  if ($iBases -lt 0 -or $iBases + 1 -ge $args_.Count) { return $null }
+  $bases = Resolver $args_[$iBases + 1]
+  $iActiva = [Array]::IndexOf($args_, '--activa')
+  $activa = Resolver $(if ($iActiva -ge 0 -and $iActiva + 1 -lt $args_.Count) { $args_[$iActiva + 1] } else { '.firebird-activa' })
+  if (-not (Test-Path $bases) -or -not (Test-Path $activa)) { return $null }
+  $alias = (Get-Content -Raw $activa).Trim()
+  if (-not $alias) { return $null }
+  try { $base = (Get-Content -Raw -Encoding UTF8 $bases | ConvertFrom-Json).bases.$alias } catch { return $null }
+  if (-not $base) { return $null }
+  $c = if ($base.cliente) { [string]$base.cliente } else { 'base' }
+  return @{ cliente = $c; origen = "base activa '$alias'" }
+}
+
+# Orden: -Cliente > "cliente" de delphi-build.json (salvo "activa" o vacio) > base activa > 'base'.
+$origenCliente = '-Cliente'
+if (-not $Cliente) {
+  if ($cfg.cliente -and $cfg.cliente -ne 'activa') {
+    $Cliente = $cfg.cliente; $origenCliente = 'delphi-build.json'
+  } else {
+    $act = Cliente-BaseActiva
+    if ($act) { $Cliente = $act.cliente; $origenCliente = $act.origen }
+    else { $Cliente = 'base'; $origenCliente = 'sin base activa' }
+  }
+}
+
 if ($Listar) {
   Write-Output "Proyectos:"
   foreach ($p in $cfg.proyectos.PSObject.Properties) {
@@ -76,7 +110,7 @@ if ($Listar) {
     }
     Write-Output ("  {0,-18} {1} [{2}] uses={3}" -f $p.Name, $p.Value.dpr, $existe, $usesTxt)
   }
-  Write-Output "Clientes (delphi-defines.json): $($nombresClientes -join ', ') (actual: $(if ($cfg.cliente) { $cfg.cliente } else { 'base' }))"
+  Write-Output "Clientes (delphi-defines.json): $($nombresClientes -join ', ') (actual: $Cliente, de $origenCliente)"
   exit 0
 }
 
@@ -136,10 +170,8 @@ if (-not (Test-Path $dcc32)) { Salir-Config "No se encuentra dcc32 en '$dcc32' (
 $dpr = Resolver $p.dpr
 if (-not (Test-Path $dpr)) { Salir-Config "No se encuentra el proyecto '$dpr' (proyectos.$Proyecto.dpr)." }
 
-if (-not $Cliente) { $Cliente = $cfg.cliente }
-if (-not $Cliente) { $Cliente = 'base' }
 if ($nombresClientes -notcontains $Cliente) {
-  Salir-Config "Cliente '$Cliente' no esta en delphi-defines.json (clientes). Opciones: $($nombresClientes -join ', ')"
+  Salir-Config "Cliente '$Cliente' ($origenCliente) no esta en delphi-defines.json (clientes): agregalo o pasa -Cliente. Opciones: $($nombresClientes -join ', ')"
 }
 if (@($defs.modulos.PSObject.Properties | ForEach-Object { $_.Name }) -notcontains $Proyecto) {
   Salir-Config "Proyecto '$Proyecto' no esta en delphi-defines.json (modulos). Agregalo (puede ser [])."
@@ -221,7 +253,7 @@ $warnings = @($out | Where-Object { $_ -match '\bWarning\b(:| W\d{4})' })
 $ok = ($codigo -eq 0) -and ($errores.Count -eq 0)
 Write-Output ("RESULTADO: {0}" -f $(if ($ok) { 'OK' } else { 'ERROR' }))
 Write-Output "Proyecto: $Proyecto ($dpr)"
-Write-Output "Cliente: $Cliente [$defines]"
+Write-Output "Cliente: $Cliente, de $origenCliente [$defines]"
 Write-Output "Modo: $(if ($Make) { 'make (-M)' } else { 'build completo (-B)' })"
 Write-Output "Exit code dcc32: $codigo | Errores: $($errores.Count) | Warnings: $($warnings.Count)"
 if ($faltantes.Count -gt 0) {

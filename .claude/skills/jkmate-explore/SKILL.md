@@ -51,8 +51,8 @@ Para entender el comportamiento real:
 
 - El `.pas` manda sobre cualquier descripción: eventos (`OnClick`, `FormShow`, hooks `Ds*` del ABM),
   SQL armado en strings, llamados a SPs.
-- El código de los SPs, con `db_codigo_fuente` o `firebird-lectura` (`_shared/firebird-mcp.md`).
-- Si el problema es de un cliente con base declarada (`firebird-<cliente>`), verificá ahí los datos o
+- El código de los SPs, con `describe-procedure` del server `firebird` (`_shared/firebird-mcp.md`).
+- Si el problema es de un cliente con base en el registro, verificá ahí (con `base`) los datos o
   la versión del SP: puede diferir de desarrollo.
 - Para el tipo de formulario y lo que resuelve la clase base, el índice
   `docs/conventions/dfm-formularios.md` (§1) y solo la parte del tipo si hace falta.

@@ -58,28 +58,30 @@ La división no es DDL vs DML sino **persiste vs descartable**:
    solo ok autoriza a aplicar todo el grupo mostrado. La aprobación del change o un "seguí" genérico
    **no** valen como confirmación. Si un archivo cambia, se agrega o se quita después del ok, hace
    falta un ok nuevo.
-3. **Aplicación en desarrollo**, según si el server `firebird-escritura` está conectado en la sesión:
+3. **Aplicación** en la base del change (`**Base:**` de `proposal.md`, por defecto `desarrollo`),
+   según si el server `firebird` está conectado y tiene `ALLOW_RAW_SQL=true` en `.mcp.json`:
    - **Por el agente**: ejecuta el contenido confirmado, en orden, una sentencia por llamada a
-     `execute-query`, y se detiene en el primer error (sin rollback: el reporte detalla qué quedó
-     aplicado). Nunca usa `execute-batch-queries` para DDL.
+     `execute-query` con `base` explícita, y se detiene en el primer error (sin rollback: el reporte
+     detalla qué quedó aplicado). Nunca usa `execute-batch-queries` para DDL.
    - **Manual** (fallback): el desarrollador corre los scripts confirmados a mano si el server no
-     está conectado o una sentencia fue rechazada con `SECURITY_ERROR` por el filtro `validateSql`.
-     En ese caso el script **no** se reescribe para esquivar el filtro.
+     está conectado o no tiene escritura habilitada, o si una sentencia fue rechazada con
+     `SECURITY_ERROR` por el filtro `validateSql`. En ese caso el script **no** se reescribe para
+     esquivar el filtro.
 4. **Registro**: recién cuando el script se aplicó (por el agente, o tras confirmar el desarrollador
    que lo corrió a mano), se mueve a `<change>/aplicados/AAAAMMDD-NN-<nombre>.sql` con este encabezado
    en la primera línea, y la task se marca como hecha:
 
    ```sql
-   -- Change: <nombre-change> | Task: <n.m> | Server: <firebird-escritura o manual> | Aplicado: AAAA-MM-DD
+   -- Change: <nombre-change> | Task: <n.m> | Base: <alias> | Por: <agente o manual> | Aplicado: AAAA-MM-DD
    ```
 
    Si tiene respaldo, se renombra con el mismo prefijo de fecha y se queda en `rollback/`.
 
 ## Despliegue en bases de clientes
 
-`aplicados/` significa **aplicado en desarrollo**. Las bases de los clientes se actualizan aparte
-(actualizador / instalación), nunca desde los skills ni con los servers `firebird-<cliente>` (son de
-solo lectura). Al archivar el change, `jkmate-archive` lista los scripts de `aplicados/` en orden
+`aplicados/` significa **aplicado en la base del change** (normalmente desarrollo). Las bases de los
+clientes se actualizan aparte (actualizador / instalación), nunca desde los skills: las copias de
+clientes del registro de mcpFirebird son para consultar. Al archivar el change, `jkmate-archive` lista los scripts de `aplicados/` en orden
 para que el desarrollador los lleve a los clientes que correspondan (todos, o solo los de la
 variante `{$IFDEF}` del change).
 
@@ -88,8 +90,8 @@ variante `{$IFDEF}` del change).
 Obligatorio solo ante un cambio destructivo sobre algo existente:
 
 - `ALTER`/`DROP`/`CREATE OR ALTER` de un objeto existente -> su DDL actual. Preferí
-  `isql -ch ISO8859_1 -x` (byte-exacto); si no está disponible, `db_codigo_fuente` del MCP
-  `asistente-jakemate-local` o `RDB$PROCEDURE_SOURCE` vía `firebird-lectura`, avisando en el
+  `isql -ch ISO8859_1 -x` (byte-exacto); si no está disponible, `describe-procedure` o
+  `RDB$PROCEDURE_SOURCE` con el server `firebird`, avisando en el
   encabezado que no es byte-exacto.
 - `UPDATE`/`DELETE` -> el `UPDATE` inverso o un respaldo de las filas afectadas.
 

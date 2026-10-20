@@ -53,8 +53,8 @@ Solo si el archive terminó bien. Armá una lista para el desarrollador (no ejec
 
 - **Scripts de BD para clientes**: los `.sql` de `db-scripts/<change>/aplicados/` en orden de
   nombre, con su línea de encabezado. Indicá a qué clientes aplican: todos, o solo los de la variante
-  `{$IFDEF}` que dice `proposal.md`. Si hay bases `firebird-<cliente>` declaradas, podés ofrecer
-  verificar (solo lectura) si el objeto ya existe allí; no lo hagas sin que lo pida.
+  `{$IFDEF}` que dice `proposal.md`. Si hay bases de esos clientes en el registro de mcpFirebird, podés
+  ofrecer verificar (solo lectura, con `base`) si el objeto ya existe allí; no lo hagas sin que lo pida.
 - **Ejecutables a regenerar**: los proyectos de las tasks "Compilar ..." de `tasks.md` (los que
   devuelve `compilar-delphi.ps1 -Archivos` para las unidades tocadas; todos, si tocó el core), con
   el cliente de cada uno.

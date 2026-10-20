@@ -6,7 +6,7 @@
 .env
 .mcp.json
 delphi-build.json
-asistente-jakemate.json
+.firebird-activa
 .claude/settings.local.json
 
 # Insumos temporales del change en curso (excels, capturas, PDFs)

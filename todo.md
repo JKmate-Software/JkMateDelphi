@@ -49,22 +49,23 @@ Ninguno de los skills se probó todavía de punta a punta sobre un change real.
       afuera (JEDI VCS; tiene certificados `.key/.cer/.pfx` y `.ini` de conexión). Los respaldos de
       `.pas/.dfm` de `jkmate-apply` siguen yendo al scratchpad/`%TEMP%`: alcanza, y además el
       programador puede volver atrás con JEDI VCS.
-- [ ] Bases (decidido 2026-10-18): sin distinción lectura/escritura; un registro de bases por usuario
-      y una base activa por repo, resueltos en mcpFirebird (change `multi-base-registry` en
-      `D:\Desarrollo\_Repos\mcpFirebird`, propuesto). Al implementarlo, en este repo:
-  - Reemplazar `firebird-lectura/escritura/<cliente>` de `.mcp.json` por un solo `firebird` con
-    `--bases` y `--activa .firebird-activa` (gitignorar `.firebird-activa`); actualizar `.mcp.json.example`.
-  - `delphi-build.json`: tomar `cliente` del campo `cliente` de la base activa en el registro.
-  - Skills (`_shared/firebird-mcp.md`, `jkmate-apply`, `explore`, etc.): server único, parámetro `base`
-    para comparar bases; `proposal.md` registra la base del change y `jkmate-apply` avisa si no
-    coincide con la activa.
+- [x] Bases (2026-10-20): mcpFirebird 2.10.0 en modo registro (change `multi-base-registry`). Un
+      solo server `firebird` con `--bases` (registro por usuario) y `--activa .firebird-activa`
+      (gitignorado); `ALLOW_RAW_SQL` en el `env` decide si el agente puede escribir.
+  - `compilar-delphi.ps1`: con `"cliente": "activa"` en `delphi-build.json` toma el `cliente` de
+    la base activa (probado con honduras, desarrollo -> `base` y tepic -> CONFIG porque no está en
+    `delphi-defines.json`).
+  - Skills y docs: server único con `base`; `proposal.md` registra `**Base:**` y `jkmate-apply`
+    escribe siempre con `base` explícita = base del change; encabezado de `aplicados/` con
+    `Base:` y `Por:`.
+  - [ ] Probar en una sesión real: `list-databases`, consulta con `base` y la aplicación de un
+    script (prueba de humo, §6).
+  - [ ] `tepic` está en el registro pero no en `delphi-defines.json`: cargar sus defines.
 - [x] `DEV_INITIALS` en `.env`: completo.
 
 ## 3. Arreglar archivos copiados del otro repo
 
-- [ ] `.mcp.json.example` es copia del de JK3: trae `jk3-ALIAS` (ADA-JK3-FS, no aplica acá) y
-      `firebird-test`. Reescribirlo para este repo: `firebird-lectura`, `firebird-escritura` y un
-      ejemplo de `firebird-<cliente>`, con password `***`.
+- [x] `.mcp.json.example` (2026-10-20): reescrito con el server `firebird` en modo registro.
 - [x] `VCSN/` tenía copias propias de los skills `openspec-*` en `.claude/`, `.agents/`, `.codex/`,
       `.trae/`: borradas el 2026-10-19 (con sus carpetas, que solo tenían `skills/`). Los skills
       viven solo en la raíz `D:\Desarrollo\Delphi`; abrir Claude desde ahí, no desde `VCSN`.
@@ -90,17 +91,14 @@ Ninguno de los skills se probó todavía de punta a punta sobre un change real.
       desarrollo, especificación, análisis y verificación adaptadas a Delphi (unidad `.pas`/`.dfm`,
       módulo, variante `{$IFDEF}`, `db-scripts/<change>/`).
 - [x] **`workspace/README.md`** (2026-10-19).
-- [x] **`README.md`** raíz (2026-10-19): estructura, flujo, setup (`.env`, mcpFirebird + `.mcp.json`,
-      `asistente-jakemate.json`, `delphi-build.json`, `subst` de `N:`/`O:`).
-- [x] **`asistente-jakemate.json`** (2026-10-19): `.example` versionado y local gitignorado (los
-      nombres de base dependen del deploy de cada uno), con `default` y `desarrollo` -> `DESARROLLO`.
-  - [ ] Hoy el deploy solo tiene registrada `DESARROLLO`. Registrar en su `/admin` las bases de
-    clientes que hagan falta (plenitud, honduras, tepic...) y sumarlas a `entornos` con la clave de
-    `delphi-defines.json`.
-- [x] **`docs/automatizacion-modificaciones-bd.md`** (2026-10-19): adaptado (sin ADA/`jk3-*`, scripts
-      por change, `rollback/`, bases de clientes, nota sobre `multi-base-registry`).
+- [x] **`README.md`** raíz (2026-10-19): estructura, flujo, setup (`.env`, mcpFirebird + registro de bases +
+      `.mcp.json`, `delphi-build.json`, `subst` de `N:`/`O:`).
+- [x] ~~`asistente-jakemate.json`~~: descartado el 2026-10-20 (la elección de base la resuelve el
+      registro de mcpFirebird); se borraron el `.example` y el local.
+- [x] **`docs/automatizacion-modificaciones-bd.md`** (2026-10-19, actualizado 2026-10-20 al modo
+      registro): sin ADA/`jk3-*`, scripts por change, `rollback/`, base destino explícita.
 - [x] `.gitignore` + `.gitattributes` (LF): ignora `VCSN/`, `.mcp.json`, `.env`, `delphi-build.json`,
-      `settings.local.json`, `workspace/*` salvo README y binarios/temporales Delphi.
+      `.firebird-activa`, `settings.local.json`, `workspace/*` salvo README y binarios/temporales Delphi.
 
 ## 5. No portar / evaluar después
 

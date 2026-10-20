@@ -83,13 +83,18 @@ contra una base fuera de este flujo (detalle en `db-scripts/README.md`):
 - **Confirmación explícita del programador** antes de ejecutar: `jkmate-apply` muestra todos los
   `.sql` del grupo (lista y contenido) y un solo ok autoriza ese grupo. No valen la aprobación del
   change ni un "seguí" genérico; cualquier cambio posterior exige un ok nuevo.
-- Después del ok, lo aplica el agente solo si `firebird-escritura` está conectado (una sentencia por
-  `execute-query`, en orden, parando al primer error); si no, lo corre el desarrollador a mano.
+- Se aplica en la base del change (`**Base:**` de `proposal.md`, por defecto `desarrollo`), pasada
+  siempre explícita en `base`, nunca por la activa implícita.
+- Después del ok, lo aplica el agente solo si el server `firebird` está conectado y tiene
+  `ALLOW_RAW_SQL=true` en `.mcp.json` (una sentencia por `execute-query`, en orden, parando al primer
+  error); si no, lo corre el desarrollador a mano.
 - El script pasa a `aplicados/AAAAMMDD-NN-<nombre>.sql` solo tras ejecutarse o tras confirmar el
   desarrollador que lo aplicó.
 - Las bases de clientes se actualizan aparte (actualizador / instalación), nunca desde los skills.
 - Nunca reescribir SQL para esquivar el filtro `validateSql` ni activar
-  `MCP_FIREBIRD_SKIP_SAFETY_CHECK`. Las passwords van solo en `.mcp.json` local (gitignorado).
+  `MCP_FIREBIRD_SKIP_SAFETY_CHECK`. Las passwords van en variables de entorno del usuario
+  (`FIREBIRD_PASSWORD` o la `passwordEnv` de cada base), nunca en el registro ni en archivos
+  versionados.
 
 Convenciones SQL (naming, contrato `RESULTADO`/`MENSAJE_ERROR`, tipos): skill
 `convenciones-jkmate:firebird-conventions`. Firebird 3.0: sin `INT128`, `DECFLOAT`, `TIME ZONE`.
@@ -98,15 +103,18 @@ Convenciones SQL (naming, contrato `RESULTADO`/`MENSAJE_ERROR`, tipos): skill
 
 Detalle de uso en `.claude/skills/_shared/firebird-mcp.md`.
 
-- **`firebird-lectura`** (mcpFirebird, base de desarrollo): todo `SELECT`.
-- **`firebird-escritura`** (misma base, `ALLOW_RAW_SQL=true`): solo para aplicar scripts de
-  `db-scripts/` con ok explícito. Nunca para consultar.
-- **`firebird-<cliente>`** (`firebird-plenitud`, `firebird-honduras`, `firebird-tepic`...): copias de
-  bases de clientes, **solo lectura**; pueden estar desactualizadas.
+- **`firebird`** (mcpFirebird en modo registro): un solo server para todas las bases. El registro
+  (`--bases`, JSON por usuario fuera del repo, sin passwords) nombra cada base por alias
+  (`desarrollo`, `honduras`, `plenitud`...) con su `cliente`; `.firebird-activa` (local) guarda la
+  base activa del repo. Todas las tools aceptan `base` (alias); sin él usan la activa.
+  `list-databases` muestra las bases; `use-database` cambia la activa, **solo a pedido del
+  desarrollador** (también cambia el cliente con el que compila `compilar-delphi.ps1`).
+  - Consultas: cualquier base, diciendo siempre contra cuál. Las copias de clientes pueden estar
+    desactualizadas.
+  - Escrituras: solo el flujo de "Seguridad de datos", contra la base del change.
 - **`conocimiento-jkmate-mcp`**: catálogo de tablas/SPs/formularios, dependencias y manuales.
-- **`asistente-jakemate-local`**: código fuente de SPs (`db_codigo_fuente`), índices; sus `form_*`
-  son de formularios JK3 web (solo para análisis de impacto). La base se resuelve con
-  `asistente-jakemate.json` (local).
+- **`asistente-jakemate-local`**: sus `form_*` son de formularios JK3 web (solo para análisis de
+  impacto); para SPs e índices de una base, preferir `firebird`.
 - **`tickets-jkmate-mcp`**: tickets y tareas (`.claude/skills/_shared/tickets-y-tareas.md`).
 
 Exploración acotada: ante algo sin pista clara, 1 o 2 búsquedas con la mejor hipótesis y, si no

@@ -6,7 +6,7 @@ description: >-
   (ANSI Windows-1252 + CRLF, archivos de solo lectura, convenciones de docs/conventions), compilar con
   dcc32 los módulos afectados (scripts/compilar-delphi.ps1 + delphi-build.json) antes de dar por hecha
   una tanda de tasks Delphi, y el flujo seguro de scripts de BD de db-scripts/<change>/pendientes/
-  (confirmación explícita del programador, ejecución por el agente con firebird-escritura o manual,
+  (confirmación explícita del programador, ejecución por el agente con el server firebird o manual,
   registro en aplicados/). Usar siempre que se pida implementar, aplicar o seguir con las tasks de un
   change, aunque no se nombre este skill.
 ---
@@ -89,7 +89,8 @@ DFM <-> `.pas`: cada `object` nuevo con su campo published, cada `OnXxx` con su 
   es preferible a no hacerlo.
 - **Con qué defines**: los arma el script = comunes + los del módulo + los del cliente
   (`delphi-defines.json`, versionado). El cliente por defecto es el de `cliente` en
-  `delphi-build.json`. Si las tasks nombran otro cliente, pasalo con `-Cliente <c>`. Con cambios
+  `delphi-build.json` o, si dice `"activa"`, el campo `cliente` de la base activa de mcpFirebird
+  (`base` si no tiene). Si las tasks nombran otro cliente, pasalo con `-Cliente <c>`. Con cambios
   bajo `{$IFDEF}`, compilá con el cliente del change **y** con `-Cliente base`. Si el cliente del
   change no está en `delphi-defines.json`, no inventes sus defines: pedíselos al desarrollador.
   `-Listar` muestra proyectos, clientes y el cliente actual.
@@ -121,18 +122,23 @@ quién ejecuta después.
 
 ### 4.1 ¿Puede ejecutar el agente? (fail-closed, una vez por sesión)
 
-Al llegar a la primera task de BD, verificá que el server `firebird-escritura` esté conectado en la
-sesión (`mcp__firebird-escritura__execute-query` disponible, vía ToolSearch si está diferida). Ver
-`.claude/skills/_shared/firebird-mcp.md`.
+Al llegar a la primera task de BD, resolvé (ver `.claude/skills/_shared/firebird-mcp.md`):
 
-Si está, ejecuta el agente (4.3). Si no, ejecución manual (4.5), informando que el server no está
-conectado. No se "prueba a ver si anda", y nunca se usa `firebird-lectura` ni un `firebird-<cliente>`
-para escribir.
+- **Base destino**: la de `**Base:**` en `proposal.md` o, si no está, `desarrollo`. Confirmá con
+  `list-databases` que el alias existe y es válido. Si la activa es otra, avisalo: la escritura va
+  igual a la base destino, pasada explícita en `base`.
+- **Escritura habilitada**: el server `firebird` conectado (`mcp__firebird__execute-query`, vía
+  ToolSearch si está diferida) **y** `ALLOW_RAW_SQL=true` en el `env` de `mcpServers.firebird` de
+  `.mcp.json` (leé solo esa clave, nunca muestres el resto).
+
+Si se cumplen las dos, ejecuta el agente (4.3). Si no, ejecución manual (4.5), diciendo cuál falta.
+No se "prueba a ver si anda" con una escritura.
 
 ### 4.2 Confirmación explícita, una por grupo
 
 - Mostrá todos los `.sql` del change en `pendientes/`, releídos del disco (no de memoria), completos y
-  en orden (`NN`), e indicá el modo (agente contra `firebird-escritura` o manual).
+  en orden (`NN`), e indicá la **base destino** (alias y archivo, de `list-databases`) y el modo
+  (agente o manual). El ok vale para esa base: otra base es otro grupo y otro ok.
 - Un script destructivo sobre algo existente se muestra junto con su `rollback/NN-<nombre>-rollback.sql`.
   Si falta, extraelo antes (ver `db-scripts/README.md`), o pedíselo al desarrollador si no podés. El
   respaldo forma parte de lo que se confirma.
@@ -150,7 +156,8 @@ para escribir.
 - Scripts en orden y, dentro de cada uno, sentencias en orden. `SET TERM` y el terminador final (`^`
   o `;`) no se envían: solo marcan dónde termina cada sentencia. Es el único tratamiento permitido del
   texto.
-- Una sentencia por llamada a `execute-query`, esperando cada resultado. Nunca `execute-batch-queries`
+- Una sentencia por llamada a `execute-query`, con `base` = la base destino en **todas** las llamadas
+  (nunca la activa implícita), esperando cada resultado. Nunca `execute-batch-queries`
   para DDL: corre en paralelo, con commit por sentencia y sin cortar ante un error.
 - Ante el primer error: detenete (ni sentencias ni scripts restantes), no reintentes, y reportá qué
   quedó aplicado, qué sentencia falló y el error textual. No hay rollback: decí explícitamente que la
@@ -168,7 +175,7 @@ Una vez aplicado el script (por vos, o confirmado por el desarrollador que lo co
 línea y el resto sin cambios:
 
 ```sql
--- Change: <nombre-change> | Task: <n.m> | Server: <firebird-escritura o manual> | Aplicado: AAAA-MM-DD
+-- Change: <nombre-change> | Task: <n.m> | Base: <alias> | Por: <agente o manual> | Aplicado: AAAA-MM-DD
 ```
 
 Si tiene respaldo, renombralo a `rollback/<AAAAMMDD>-NN-<nombre>-rollback.sql` (misma fecha) sin
@@ -178,8 +185,8 @@ sacarlo de `rollback/`. La task se marca `- [x]` recién después del movimiento
 
 Aplica si falló 4.1, ante un `SECURITY_ERROR`, o para scripts de changes anteriores que ya estaban en
 `pendientes/`. Con la confirmación de 4.2 hecha, indicale al desarrollador qué scripts correr y en qué
-orden (y qué sentencias ya estaban aplicadas, si venís de un fallo). Movelos a `aplicados/`
-(`Server: manual`) recién cuando confirme que los corrió.
+orden, contra qué base (y qué sentencias ya estaban aplicadas, si venís de un fallo). Movelos a
+`aplicados/` (`Por: manual`) recién cuando confirme que los corrió.
 
 ### 4.6 Tasks que dependen de un objeto de BD
 
@@ -193,7 +200,7 @@ Al resumen de `openspec-apply-change` (sin recortarlo) sumale:
 
 - Archivos `.pas`/`.dfm` creados o modificados, y dónde quedaron los respaldos.
 - Compilaciones: proyecto + cliente + resultado (y warnings nuevos), o por qué no se pudo compilar.
-- Modo de BD: agente contra `firebird-escritura`, o manual y por qué.
+- Modo de BD: base destino (alias), agente o manual y por qué.
 - Scripts aplicados por el agente (con su archivo en `aplicados/`), scripts para ejecución manual (y
   por qué; cuáles ya se movieron a `aplicados/`) y scripts que siguen esperando confirmación.
 - Si un script falló a mitad de camino: qué sentencias quedaron aplicadas en la base.
@@ -209,7 +216,8 @@ Al resumen de `openspec-apply-change` (sin recortarlo) sumale:
   compilación que pasó el desarrollador, si compiló él).
 - Ningún script se ejecuta (ni se pide ejecutar) sin el ok explícito sobre el grupo mostrado con su
   contenido actual.
-- El agente ejecuta SQL solo con `firebird-escritura` conectado (4.1); ante la duda, manual.
+- El agente ejecuta SQL solo con `firebird` conectado y `ALLOW_RAW_SQL=true` (4.1), siempre con `base`
+  explícita = base destino; ante la duda, manual.
 - Solo el contenido confirmado, una sentencia por `execute-query`, en orden y parando al primer
   error. Nunca un workaround ante `SECURITY_ERROR`.
 - Ningún script destructivo sobre algo existente se ejecuta sin su respaldo en `rollback/`.

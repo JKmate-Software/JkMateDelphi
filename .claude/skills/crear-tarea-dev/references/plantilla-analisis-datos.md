@@ -29,8 +29,8 @@ corrección.
 - [Qué podría explicarlo, si ya hay alguna sospecha. Marcar como hipótesis, no como causa.]
 
 ## Dónde mirar
-- [Tablas, SPs, unidades .pas/.dfm y reportes verificados. Base a consultar (desarrollo vía
-  firebird-lectura o la del cliente vía firebird-<cliente>, solo lectura). Variante {$IFDEF} del
+- [Tablas, SPs, unidades .pas/.dfm y reportes verificados. Base a consultar (alias del registro
+  de mcpFirebird: desarrollo o la copia del cliente; solo lectura). Variante {$IFDEF} del
   cliente si el código difiere.]
 
 ## Resultado esperado

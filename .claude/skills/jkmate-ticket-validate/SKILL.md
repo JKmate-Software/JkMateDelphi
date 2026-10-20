@@ -100,8 +100,8 @@ después.
   `conocimiento-jkmate-mcp`) puede mostrar una vía que el cliente no conoce.
 - ¿Dónde vive el proceso que el cliente realmente quiere completar (en el #74944, la baja del
   contrato, no la imputación)?
-- Si el ticket trae datos del cliente y hay una base `firebird-<cliente>` declarada, verificá ahí
-  (solo lectura) en vez de en desarrollo. Ver `.claude/skills/_shared/firebird-mcp.md`.
+- Si el ticket trae datos del cliente y hay una base de ese cliente en el registro, verificá ahí (con `base`,
+  solo lectura) en vez de en desarrollo. Ver `.claude/skills/_shared/firebird-mcp.md`.
 
 Exploración acotada: 1 o 2 búsquedas con la mejor hipótesis y, si no aparece, anotalo como pregunta
 abierta. Si la base o el código no están disponibles, seguí con el análisis y marcá qué quedó sin

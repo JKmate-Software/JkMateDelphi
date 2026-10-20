@@ -62,4 +62,4 @@ mirá sus defines ahí (y los del módulo).
 - El `.pas` y el `.dfm` del formulario, y la clase base que hereda.
 - `docs/conventions/dfm-formularios.md` (índice) y solo la parte del tipo de formulario.
 - Los SPs que llama el `.pas` (grep de `EXECUTE PROCEDURE` / `FROM <SP>(`) y su código con
-  `db_codigo_fuente`.
+  `describe-procedure` del server `firebird` (con `base` si es de un cliente).

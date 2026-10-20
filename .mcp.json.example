@@ -1,53 +1,14 @@
 {
   "mcpServers": {
-    "jk3-ALIAS": {
-      "command": "C:\\jakemate\\ADA_VFS\\ADA-JK3-FS.exe",
-      "args": [
-        "--mcp",
-        "--instance=ALIAS"
-      ]
-    },
-    "firebird-lectura": {
+    "firebird": {
       "command": "node",
       "args": [
         "D:\\Desarrollo\\_Repos\\mcpFirebird\\dist\\cli.js",
-        "--host", "10.0.0.32",
-        "--port", "3050",
-        "--database", "C:\\JAKEMATE\\BASE\\FUTURO64NUEVO.FDB",
-        "--user", "SYSDBA",
-        "--charset", "ISO8859_1"
+        "--bases", "C:\\Users\\<usuario>\\.jkmate\\bases-firebird.json",
+        "--activa", ".firebird-activa"
       ],
       "env": {
-        "FIREBIRD_PASSWORD": "***"
-      }
-    },
-    "firebird-escritura": {
-      "command": "node",
-      "args": [
-        "D:\\Desarrollo\\_Repos\\mcpFirebird\\dist\\cli.js",
-        "--host", "10.0.0.32",
-        "--port", "3050",
-        "--database", "C:\\JAKEMATE\\BASE\\FUTURO64NUEVO.FDB",
-        "--user", "SYSDBA",
-        "--charset", "ISO8859_1"
-      ],
-      "env": {
-        "FIREBIRD_PASSWORD": "***",
         "ALLOW_RAW_SQL": "true"
-      }
-    },
-    "firebird-test": {
-      "command": "node",
-      "args": [
-        "D:\\Desarrollo\\_Repos\\mcpFirebird\\dist\\cli.js",
-        "--host", "127.0.0.1",
-        "--port", "3050",
-        "--database", "E:\\Bases\\Test.fdb",
-        "--user", "SYSDBA",
-        "--charset", "ISO8859_1"
-      ],
-      "env": {
-        "FIREBIRD_PASSWORD": "***"
       }
     }
   }

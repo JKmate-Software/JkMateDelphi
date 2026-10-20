@@ -35,7 +35,7 @@ falta el pedido, pedilo; no lo inventes.
 Si ya partís de una validación o un change, no repitas la investigación: solo completá lo que falte.
 
 Si no, invocá `openspec-explore` (Skill tool) con el pedido y el formulario para responder, sobre el
-código real (`.dfm`, `.pas`, SPs con `db_codigo_fuente`):
+código real (`.dfm`, `.pas`, SPs con `describe-procedure` del server `firebird`):
 
 - ¿Qué se puede hacer hoy respecto de lo pedido?
 - ¿Qué hay que cambiar para cumplirlo (pantalla, eventos, SP, tabla, reporte QuickReport, permisos,

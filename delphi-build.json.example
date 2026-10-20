@@ -35,6 +35,6 @@
     "visitas":           { "dpr": "D:\\ProyectosJakemate\\Todos\\ModuloVisitas.dpr",           "uses": "VCSN\\modulovisitas\\UsesModuloVisitas.pas",                     "searchPaths": ["VCSN\\modulovisitas"] }
   },
 
-  "_cliente": "Cliente para el que estas trabajando: una clave de 'clientes' en delphi-defines.json (versionado). Los defines de la compilacion son los comunes + los del modulo + los de este cliente. 'base' = sin defines de cliente. -Cliente lo pisa en una compilacion puntual.",
-  "cliente": "base"
+  "_cliente": "Cliente para el que estas trabajando: una clave de 'clientes' en delphi-defines.json (versionado). Los defines de la compilacion son los comunes + los del modulo + los de este cliente. 'activa' = el campo 'cliente' de la base activa de mcpFirebird (registro --bases + .firebird-activa del server firebird de .mcp.json; 'base' si no tiene). 'base' = sin defines de cliente. -Cliente lo pisa en una compilacion puntual.",
+  "cliente": "activa"
 }

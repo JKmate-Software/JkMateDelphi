@@ -100,8 +100,8 @@ la tarea:
   clase, tipo, módulo y ejecutables que la incluyen, y si el código relevante está bajo una variante
   `{$IFDEF}`.
 - **Tablas, SPs, vistas**: con el catálogo y la base según `.claude/skills/_shared/firebird-mcp.md`
-  (`db_buscar_exacto` / `db_buscar_texto`, `db_codigo_fuente`, o un `SELECT` puntual por
-  `firebird-lectura`).
+  (`db_buscar_exacto` / `db_buscar_texto`, `describe-procedure`, o un `SELECT` puntual con el
+  server `firebird`, en la base del cliente si corresponde).
 - **Consumidores**: si la tarea implica modificar un objeto existente, sumar lo que encuentre
   `_shared/impacto.md` (Delphi + BD + JK3 web) para que quien la reciba sepa qué más puede romperse.
 

@@ -29,7 +29,7 @@ un change.
 
 Invocá `openspec-explore` (Skill tool) con el pedido y el formulario. Investigá el formulario real
 (`.dfm` para lo que se ve, `.pas` para eventos, validaciones y SQL, SPs que llama con
-`db_codigo_fuente`, clase base según `docs/conventions/dfm-formularios.md` §1) para responder como
+`describe-procedure` del server `firebird`, clase base según `docs/conventions/dfm-formularios.md` §1) para responder como
 mínimo:
 
 - ¿Qué puede hacer hoy el usuario respecto de lo que pide? (¿el dato existe pero es de solo lectura?
@@ -41,7 +41,7 @@ mínimo:
 - ¿Qué ambigüedades conviene resolver con el cliente (condiciones de uso, validaciones, alcance exacto,
   impacto en otros procesos, auditoría)?
 
-Si hay una base `firebird-<cliente>` declarada para ese cliente, verificá ahí los datos o la
+Si hay una base de ese cliente en el registro de mcpFirebird, verificá ahí (con `base`) los datos o la
 configuración que condicionan el comportamiento. No implementes nada ni crees un change.
 
 ## 3. Redactar

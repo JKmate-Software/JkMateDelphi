@@ -61,23 +61,23 @@ lo pide y nunca quita el atributo de solo lectura.
    npm install
    npm run build
    ```
-   Copiar `.mcp.json.example` a `.mcp.json` y completar host, base y password de:
-   - `firebird-lectura`: base de desarrollo, consultas.
-   - `firebird-escritura`: la misma base con `ALLOW_RAW_SQL=true`, solo para aplicar scripts
-     confirmados. Sin este server, los scripts se corren a mano.
-   - `firebird-<cliente>` (opcional): copias de bases de clientes, solo lectura.
+   - **Registro de bases** (uno por usuario, fuera del repo, compartido por todos tus repos; p. ej.
+     `C:\Users\<usuario>\.jkmate\bases-firebird.json`): cada base por alias, con `cliente` igual a
+     la clave de `delphi-defines.json` cuando es la copia de un cliente. Modelo:
+     `examples/bases-firebird.example.json` del repo mcpFirebird. Nunca lleva passwords: van en la
+     variable de entorno de usuario `FIREBIRD_PASSWORD` (o la que diga `passwordEnv` de cada base).
+   - Copiar `.mcp.json.example` a `.mcp.json` y ajustar la ruta del registro. El server se llama
+     `firebird` (los skills lo buscan así). `ALLOW_RAW_SQL=true` deja que el agente aplique los
+     scripts confirmados; sin esa línea, los corrés a mano. No registres bases de producción.
+   - Elegir la base activa del repo: pedíselo al agente ("usá la base honduras", tool
+     `use-database`) o escribí el alias en `.firebird-activa` (gitignorado).
 
-   Los nombres son fijos (los skills los buscan así) y la password va solo en `.mcp.json`
-   (gitignorado). Detalle: [docs/automatizacion-modificaciones-bd.md](docs/automatizacion-modificaciones-bd.md).
+   Detalle: [docs/automatizacion-modificaciones-bd.md](docs/automatizacion-modificaciones-bd.md).
 
-4. **Asistente JakeMate** — copiar `asistente-jakemate.json.example` a `asistente-jakemate.json` y
-   mapear `default`/`entornos` a los nombres de base que devuelve `db_listar_bases()` en tu deploy
-   de `asistente-jakemate-local` (las bases se registran en su página `/admin`).
-
-5. **Compilación** (la usa `jkmate-apply`) — copiar `delphi-build.json.example` a
+4. **Compilación** (la usa `jkmate-apply`) — copiar `delphi-build.json.example` a
    `delphi-build.json`, revisar la ruta de `dcc32` y de cada `.dpr`
-   (`D:\ProyectosJakemate\Todos\`), y poner en `cliente` la clave del cliente con el que trabajás
-   (una de `delphi-defines.json`, o `base`).
+   (`D:\ProyectosJakemate\Todos\`). Con `"cliente": "activa"` compila con el `cliente` de la base
+   activa; también se puede fijar una clave de `delphi-defines.json` o `base`.
    Requiere montadas las unidades del Library Path del IDE:
    - `N:` -> `VCSN` (`subst N: D:\Desarrollo\Delphi\VCSN`).
    - `O:` -> componentes de terceros y propios: TMS, JVCL, ICS, JkMt
@@ -86,7 +86,7 @@ lo pide y nunca quita el atributo de solo lectura.
    Prueba: `powershell -NoProfile -ExecutionPolicy Bypass -File .claude\skills\jkmate-apply\scripts\compilar-delphi.ps1 -Proyecto compras`
    tiene que terminar en `RESULTADO: OK`.
 
-6. **Tickets JakeMate** (`tickets-jkmate-mcp`) y catálogo (`conocimiento-jkmate-mcp`): conectores de
+5. **Tickets JakeMate** (`tickets-jkmate-mcp`) y catálogo (`conocimiento-jkmate-mcp`): conectores de
    la cuenta de claude.ai; no se configuran en este repo.
 
 Abrir Claude Code siempre desde la raíz del repo, no desde `VCSN/`.

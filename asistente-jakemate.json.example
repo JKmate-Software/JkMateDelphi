@@ -1,7 +1,0 @@
-{
-  "_leeme": "Copiar a asistente-jakemate.json (local, no versionar). Lo lee el MCP asistente-jakemate-local para elegir la base sin preguntar. Los valores son nombres de base de db_listar_bases() en TU deploy (se registran en su pagina /admin). 'default' se usa cuando el pedido no menciona entorno; 'entornos' mapea el alias que se nombra en el pedido (desarrollo o la clave del cliente en delphi-defines.json) a la base registrada.",
-  "default": "DESARROLLO",
-  "entornos": {
-    "desarrollo": "DESARROLLO"
-  }
-}

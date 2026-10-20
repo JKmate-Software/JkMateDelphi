@@ -37,7 +37,7 @@ clientes. Excluí `.dcu`, `__history` y `__recovery`.
 ### 2. Base de datos
 
 `db_dependencias` de `conocimiento-jkmate-mcp` con el objeto. Si no está disponible o el objeto es
-nuevo en desarrollo, con `firebird-lectura`:
+nuevo en desarrollo, con `execute-query` del server `firebird`:
 
 ```sql
 SELECT DISTINCT TRIM(RDB$DEPENDENT_NAME) AS DEPENDIENTE, RDB$DEPENDENT_TYPE AS TIPO
@@ -51,7 +51,7 @@ nivel; si hace falta más, avisá en vez de seguir en cadena).
 
 ### 3. JK3 web
 
-Solo para SPs, con `firebird-lectura`:
+Solo para SPs, con `execute-query` del server `firebird` (base desarrollo):
 
 ```sql
 SELECT * FROM JKMT_DONDE_SE_USA('<NOMBRE_SP>', NULL, NULL, NULL)
