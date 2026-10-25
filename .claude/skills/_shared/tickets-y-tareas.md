@@ -66,6 +66,26 @@ tengan número:
 Los demás skills las leen de ahí. Si no están, el change no tiene tarea ni ticket: no es un error ni
 algo para preguntar.
 
+## Tablero de tareas y cierre de tickets: los maneja el desarrollador
+
+Decisión del equipo, por un tiempo, mientras se familiariza con el Portal de tickets: **los skills no
+mueven tareas en el tablero ni cambian el estado de un ticket**. No uses `mover_tarea_tablero` ni
+`P_NUEVO_COD_RESULTADO_RECLAMO` de `agregar_mensaje_ticket`, aunque el usuario lo pida al pasar:
+recordale que lo hace él en el portal. Cada desarrollador cierra sus propias tareas y tickets.
+
+Lo que sí hacen los skills es **recordar el paso en el momento justo**, en una línea y sin preguntar,
+solo si el change o la conversación tiene tarea:
+
+| Momento | Recordatorio |
+|---|---|
+| Arranca el ciclo: lo primero de `jkmate-ticket-validate`, `jkmate-explore` o `jkmate-propose` | Pasar la tarea a **En curso**: arranca el cronómetro. |
+| `jkmate-apply` terminó y el desarrollador lo probó | Pasar la tarea a **Finaliza desarrollo** y avisarle al cliente qué probar. |
+| `jkmate-update` por cambios que pidió el cliente al probar | Volver la tarea a **En curso**. |
+| `jkmate-archive`, con el OK del cliente | Pasar la tarea a **Finalizada** y cerrar el ticket. |
+
+Las pausas (almuerzo, fin de la jornada) las hace el desarrollador en el portal, con su motivo; los
+skills no las mencionan.
+
 ## Acciones sobre tareas y tickets
 
 Siempre con confirmación explícita del usuario para esa acción puntual, mostrándole antes el texto o
@@ -74,12 +94,10 @@ valor exacto que se va a mandar. Son visibles para otras personas y no se deshac
 - **Comentar una tarea:** `agregar_comentario_tarea` (`COD_ASIGNACION_JK3`, `MENSAJE`).
 - **Editar una tarea:** `editar_tarea` (requiere `COD_ASIGNACION_JK3`, `NOMBRE`, `COD_DESARROLLADOR`).
   Traé antes la tarea con `listar_tareas_desarrollador` y partí de sus valores actuales: nunca mandes
-  campos vacíos que pisen los existentes. No tiene campo de estado: marcar una tarea como terminada es
-  una acción manual.
-- **Comentar un ticket / cambiarle el estado:** `agregar_mensaje_ticket` (`P_COD_RECLAMO`), con
-  `P_MENSAJE` (preguntá si va como nota interna, `P_ES_INTERNO: true`, o visible para el cliente) y/o
-  `P_NUEVO_COD_RESULTADO_RECLAMO` (resolvé el código con `listar_resultados_reclamo`, no lo asumas).
-  Cambiar el estado solo lo permite un usuario operador: si lo rechaza, informalo sin reintentar.
+  campos vacíos que pisen los existentes. El estado no se toca (ver la sección anterior).
+- **Comentar un ticket:** `agregar_mensaje_ticket` (`P_COD_RECLAMO`, `P_MENSAJE`); preguntá si va como
+  nota interna (`P_ES_INTERNO: true`) o visible para el cliente. El estado no se toca (ver la sección
+  anterior).
 
 Todo texto que se manda a estas tools se guarda en una base ISO-8859-1: nada de flechas Unicode,
 emojis, comillas curvas ni guion largo (ver la regla de charset de `crear-tarea-dev`).

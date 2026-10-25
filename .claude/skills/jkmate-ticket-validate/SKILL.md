@@ -25,6 +25,8 @@ confirmación.
 - Si el ticket trae capturas o adjuntos, pedilos si no los tenés. Una captura muestra **dónde intentó
   resolverlo el cliente**, que no es necesariamente el lugar donde corresponde la solución.
 - Si el MCP no está conectado, trabajá con el texto que te pasen y avisá que falta el historial.
+- Si hay tarea para el ticket, esta validación es el arranque del ciclo: recordá en una línea pasarla
+  a **En curso** en el portal (ver "Tablero de tareas y cierre de tickets" del mismo documento).
 
 ## 2. Descomponer el pedido
 

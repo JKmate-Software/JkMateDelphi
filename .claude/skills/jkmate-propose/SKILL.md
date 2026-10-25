@@ -38,6 +38,10 @@ Resolvé cuál de estas fuentes aplica; si no es evidente, preguntá una sola ve
 
 La trazabilidad es opcional, nunca bloqueante.
 
+Si hay tarea y la propuesta es el arranque del ciclo (no hubo exploración ni validación en esta
+conversación), recordá en una línea pasarla a **En curso** en el portal (ver "Tablero de tareas y
+cierre de tickets" de `_shared/tickets-y-tareas.md`).
+
 Si hay ticket y existe `docs/explorations/<ticket>-*-validacion.md` (de `jkmate-ticket-validate`),
 sumalo al brief: la propuesta resuelve la necesidad y la alternativa recomendada o confirmada, no el
 pedido literal, y las preguntas que sigan abiertas en "Pendiente" son ambigüedades de alcance (paso 9).

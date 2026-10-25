@@ -27,7 +27,9 @@ alcance, criterios de aceptación, unidades/módulos/variante, objetos de BD, `I
 relevantes de `design.md`. Es la base para comparar en los pasos 4 y 5.
 
 Leé también las líneas de trazabilidad de `proposal.md` (ver
-`.claude/skills/_shared/tickets-y-tareas.md`).
+`.claude/skills/_shared/tickets-y-tareas.md`). Si la revisión viene de cambios que pidió el cliente
+al probar y hay tarea, recordá en una línea volverla a **En curso** en el portal (ver "Tablero de
+tareas y cierre de tickets" del mismo documento).
 
 ## 3. Revisión
 

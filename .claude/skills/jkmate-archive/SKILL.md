@@ -6,10 +6,11 @@ description: >-
   db-scripts/<change>/pendientes/ sin aplicar o tasks de compilación/verificación sin cerrar, lista
   los scripts de aplicados/ que hay que llevar a las bases de los clientes y los archivos Delphi a
   devolver (Check In) o agregar en JEDI VCS (marcando cuáles siguen tomados), ofrece comentar o
-  editar la tarea y comentar o cerrar el ticket asociados en proposal.md, sugiere crear una tarea por
-  cada task "(fuera del repo)" pendiente y ofrece el commit de la capa de planificación, siempre con
-  confirmación. Usar ante "archivá / cerrá / dá por
-  terminado el change", aunque no se nombre este skill.
+  editar la tarea y comentar el ticket asociados en proposal.md (pasar la tarea a Finalizada y cerrar
+  el ticket los hace el desarrollador en el portal), sugiere crear una tarea por cada task
+  "(fuera del repo)" pendiente y ofrece el commit de la capa de planificación, siempre con
+  confirmación. Usar ante "archivá / cerrá / dá por terminado el change", aunque no se nombre este
+  skill.
 ---
 
 Capa sobre `openspec-sync-specs` y `openspec-archive-change`: el merge de specs, los chequeos de
@@ -30,6 +31,9 @@ guardalas para el paso 7. Si no están, no aplica: no preguntes.
 
 Son alertas, no bloqueos: no muevas ni edites nada, y si no hay nada que avisar, no digas nada.
 
+- **OK del cliente**: si hay tarea o ticket, el change se archiva cuando el cliente aprobó lo que
+  probó. Si en la conversación no consta ese OK, sumalo a la confirmación del paso 5 ("¿el cliente
+  ya dio el OK?"); si pidió cambios, lo que corresponde es `jkmate-update`, no archivar.
 - **SQL pendiente**: si `db-scripts/<change>/pendientes/` tiene `.sql`, avisá cuáles. Archivado así,
   nadie sabrá después si siguen esperando ejecución. `jkmate-apply` es quien los pasa a `aplicados/`.
 - **Rollback faltante**: un script destructivo del change que ya está en `aplicados/` sin su par en
@@ -88,8 +92,11 @@ insistas.
 
 - **Tarea** (si hay; usá "Acciones sobre tareas y tickets" de `_shared/tickets-y-tareas.md`):
   comentar que el change quedó implementado y archivado (podés incluir la lista del paso 6), o
-  editarla. Marcarla como terminada no tiene tool: queda manual.
-- **Ticket** (si hay; mismo documento): comentarlo, cambiarle el estado, ambas cosas o nada.
+  editarla.
+- **Ticket** (si hay; mismo documento): comentarlo o nada.
+- **Recordatorio** (si hay tarea o ticket, sin preguntar): pasar la tarea a **Finalizada** y cerrar
+  el ticket en el portal los hace el desarrollador (ver "Tablero de tareas y cierre de tickets" en
+  `_shared/tickets-y-tareas.md`). No los hagas por MCP aunque lo pida al pasar.
 - **Trabajo fuera del repo** (tasks `(fuera del repo)` sin cerrar del paso 3): por cada una que no
   tenga ya `(tarea #<n>)` en su línea, sugerí crearla con el skill `crear-tarea-dev`, con el change,
   el ticket y lo que falta hacer. Las que ya tienen tarea, nombralas sin volver a ofrecerlo. No la
@@ -101,8 +108,9 @@ Al resumen de `openspec-archive-change` (sin recortarlo) sumale:
 
 - los avisos del paso 3, si hubo;
 - la lista del paso 6;
-- qué se hizo con la tarea, el ticket y el trabajo fuera del repo (comentado / editado / estado
-  cambiado / tarea creada / sin acción / MCP no disponible);
+- qué se hizo con la tarea, el ticket y el trabajo fuera del repo (comentado / editado / tarea
+  creada / sin acción / MCP no disponible), más el recordatorio de pasar la tarea a Finalizada y
+  cerrar el ticket en el portal;
 - **git**: `git status --short -- openspec db-scripts docs`. Si hay cambios de la capa de
   planificación sin commitear (el archive, los specs, los scripts del change, u otros archives
   anteriores), listalos y ofrecé el commit. No lo hagas sin el ok y nunca agregues nada de `VCSN/`.

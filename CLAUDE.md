@@ -117,7 +117,9 @@ Detalle de uso en `.claude/skills/_shared/firebird-mcp.md`.
 - **`conocimiento-jkmate-mcp`**: catálogo de tablas/SPs/formularios, dependencias y manuales.
 - **`asistente-jakemate-local`**: sus `form_*` son de formularios JK3 web (solo para análisis de
   impacto); para SPs e índices de una base, preferir `firebird`.
-- **`tickets-jkmate-mcp`**: tickets y tareas (`.claude/skills/_shared/tickets-y-tareas.md`).
+- **`tickets-jkmate-mcp`**: tickets y tareas (`.claude/skills/_shared/tickets-y-tareas.md`). Por
+  ahora los skills no mueven tareas en el tablero ni cambian el estado de tickets: lo hace el
+  desarrollador en el portal; los skills solo lo recuerdan y comentan con confirmación.
 
 Exploración acotada: ante algo sin pista clara, 1 o 2 búsquedas con la mejor hipótesis y, si no
 aparece, parar y preguntar.

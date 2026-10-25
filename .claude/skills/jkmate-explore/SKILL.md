@@ -25,6 +25,9 @@ está en `.claude/skills/_shared/tickets-y-tareas.md`.
 
 Seguí "Traer un ticket" de `_shared/tickets-y-tareas.md`. Si el ticket no existe, avisá y pará.
 
+Si es el arranque del ciclo para ese ticket y hay tarea, recordá en una línea pasarla a **En curso**
+en el portal (ver "Tablero de tareas y cierre de tickets" del mismo documento).
+
 Si existe `docs/explorations/<ticket>-*-validacion.md` (de `jkmate-ticket-validate`), sumalo al brief:
 explorá la necesidad y la alternativa recomendada o confirmada, no el pedido literal. Si no existe,
 seguí sin él y no invoques `jkmate-ticket-validate`.

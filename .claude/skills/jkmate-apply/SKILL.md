@@ -223,6 +223,10 @@ Al resumen de `openspec-apply-change` (sin recortarlo) sumale:
 - Respaldos que quedaron en `rollback/` de los scripts destructivos aplicados.
 - Pendiente para el desarrollador: verificación funcional en el IDE/ejecutable, archivos a devolver
   (Check In) en JEDI VCS y archivos nuevos a agregar.
+- Si todas las tasks quedaron hechas y `proposal.md` tiene tarea: recordá que, una vez probado, pase
+  la tarea a **Finaliza desarrollo** en el portal y le avise al cliente qué probar; el archive va
+  recién con el OK del cliente (ver "Tablero de tareas y cierre de tickets" de
+  `.claude/skills/_shared/tickets-y-tareas.md`).
 
 **Guardrails**
 - Nunca quitar el atributo de solo lectura de un archivo de `VCSN/`: el Check Out en JEDI VCS lo hace
