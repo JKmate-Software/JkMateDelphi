@@ -14,7 +14,8 @@ Firebird 3.0). Hay dos capas:
    `VCSN/` a git.
 
 Abrir Claude Code siempre desde la raíz `D:\Desarrollo\Delphi`, no desde `VCSN/`: los skills y la
-configuración viven acá.
+configuración viven acá. `VCSN/` es siempre la carpeta real de fuentes en la raíz del repo (`N:`
+apunta ahí); el entorno se arma y verifica con `tools/setup-entorno.ps1`.
 
 ## Estructura de `VCSN/`
 
@@ -83,8 +84,9 @@ contra una base fuera de este flujo (detalle en `db-scripts/README.md`):
 - **Confirmación explícita del programador** antes de ejecutar: `jkmate-apply` muestra todos los
   `.sql` del grupo (lista y contenido) y un solo ok autoriza ese grupo. No valen la aprobación del
   change ni un "seguí" genérico; cualquier cambio posterior exige un ok nuevo.
-- Se aplica en la base del change (`**Base:**` de `proposal.md`, por defecto `desarrollo`), pasada
-  siempre explícita en `base`, nunca por la activa implícita.
+- Se aplica en la base del change (`**Base:**` de `proposal.md`; por defecto, la base del registro
+  del `cliente` de `delphi-build.json`), pasada siempre explícita en `base`, nunca por la activa
+  implícita.
 - Después del ok, lo aplica el agente solo si el server `firebird` está conectado y tiene
   `ALLOW_RAW_SQL=true` en `.mcp.json` (una sentencia por `execute-query`, en orden, parando al primer
   error); si no, lo corre el desarrollador a mano.
@@ -108,7 +110,7 @@ Detalle de uso en `.claude/skills/_shared/firebird-mcp.md`.
   (`desarrollo`, `honduras`, `plenitud`...) con su `cliente`; `.firebird-activa` (local) guarda la
   base activa del repo. Todas las tools aceptan `base` (alias); sin él usan la activa.
   `list-databases` muestra las bases; `use-database` cambia la activa, **solo a pedido del
-  desarrollador** (también cambia el cliente con el que compila `compilar-delphi.ps1`).
+  desarrollador** (es la base por defecto del repo para él; no afecta la compilación).
   - Consultas: cualquier base, diciendo siempre contra cuál. Las copias de clientes pueden estar
     desactualizadas.
   - Escrituras: solo el flujo de "Seguridad de datos", contra la base del change.

@@ -66,6 +66,12 @@ comando de shell: usá `editar-ansi.ps1`.
   `iconv -f cp1252 -t utf-8 <archivo> | sed -n '<desde>,<hasta>p'`.
 - Nada de reescribir un archivo completo si basta con editar un tramo. No tocar `.dcu`, `__history`
   ni `__recovery`.
+- **El IDE reescribe el `.dfm` al guardar** (agrega `[n]`, `ControlLook.*`, `ColWidths`/`RowHeights`,
+  el `Bitmap` de `ImageEnable`...). Si el desarrollador ya abrió el form en el IDE, releé el `.dfm`
+  antes de editarlo (el texto que tenés en contexto puede no existir más). Después de cada edición
+  del agente, pedile que lo cierre en el IDE **sin guardar** antes de reabrirlo, o pisa el cambio.
+- Si cambiás `ColCount`/`RowCount` de una grilla, borrá `ColWidths`/`RowHeights` del `.dfm`: con otra
+  cantidad de elementos el IDE da "Error reading ...ColWidths: Invalid property value".
 
 ### 2.3 Después de editar
 
@@ -88,12 +94,14 @@ DFM <-> `.pas`: cada `object` nuevo con su campo published, cada `OnXxx` con su 
   `UsesModulo*` (core, frames, auxiliares), todos. Compilá todos los que devuelve: compilar de más
   es preferible a no hacerlo.
 - **Con qué defines**: los arma el script = comunes + los del módulo + los del cliente
-  (`delphi-defines.json`, versionado). El cliente por defecto es el de `cliente` en
-  `delphi-build.json` o, si dice `"activa"`, el campo `cliente` de la base activa de mcpFirebird
-  (`base` si no tiene). Si las tasks nombran otro cliente, pasalo con `-Cliente <c>`. Con cambios
-  bajo `{$IFDEF}`, compilá con el cliente del change **y** con `-Cliente base`. Si el cliente del
-  change no está en `delphi-defines.json`, no inventes sus defines: pedíselos al desarrollador.
-  `-Listar` muestra proyectos, clientes y el cliente actual.
+  (`delphi-defines.json`, versionado). Pasá **siempre** `-Cliente <c>`, tomado del título de la
+  task "Compilar `<proyecto>` (cliente `<c>`)": siempre se compila para un cliente puntual (no
+  existe un cliente `base` sin defines). Si la task no nombra cliente o dice `base` (changes
+  viejos), pedíselo al desarrollador antes de compilar; no uses el de `delphi-build.json`, que queda
+  solo como default de compilaciones sueltas. La base de consulta del MCP no influye. Si hay una
+  task por cada cliente del change, compilá con cada uno. Si el cliente del change no está en
+  `delphi-defines.json`, no inventes sus defines: pedíselos al desarrollador. `-Listar` muestra
+  proyectos, clientes y el cliente actual.
 - **Cómo**: `<scripts>\compilar-delphi.ps1 -Proyecto <p> [-Cliente <c>]` (build completo; `-Make`
   solo para recompilar rápido tras corregir un error en la misma tanda). Deja `.exe`/`.dcu` fuera de
   `VCSN`. Puede tardar minutos: corrélo con timeout amplio y esperá el resultado.
@@ -106,12 +114,16 @@ DFM <-> `.pas`: cada `object` nuevo con su campo published, cada `OnXxx` con su 
   - `RESULTADO: ERROR`: leé los errores. Si son de lo que tocaste en la tanda (sintaxis, campo o
     método faltante, `uses`), corregí y recompilá. Si son ajenos al change (unidad de terceros no
     encontrada, `searchPaths inexistentes`, errores en archivos que no tocaste), es entorno: reportalo
-    sin "arreglar" código ajeno. Si no se resuelve en 2 intentos, es un bloqueo: reportá qué quedó
-    editado.
+    sin "arreglar" código ajeno. Una línea `DIAGNOSTICO: ENTORNO` marca una unidad que no está en
+    `VCSN/` (casi siempre falta traerla de JEDI VCS): pedíselo al desarrollador junto con el resto de
+    la pausa y no la saques del `uses`. Si no se resuelve en 2 intentos, es un bloqueo: reportá qué
+    quedó editado.
   - `RESULTADO: OK`: recién ahí marcá `- [x]` las tasks de la tanda. Los warnings nuevos en archivos
     tocados se mencionan en el resumen.
 - Compilar prueba que el código compila, no que el formulario abre bien en el IDE ni que funciona:
-  la task de verificación funcional manual queda para el desarrollador (no la marques vos).
+  la task de verificación funcional manual queda para el desarrollador (no la marques vos). Lo
+  mismo las tasks `(fuera del repo)`: no se implementan acá; marcalas solo si el desarrollador
+  confirma que se hicieron.
 
 ## 4. Regla: scripts de BD
 
@@ -124,7 +136,8 @@ quién ejecuta después.
 
 Al llegar a la primera task de BD, resolvé (ver `.claude/skills/_shared/firebird-mcp.md`):
 
-- **Base destino**: la de `**Base:**` en `proposal.md` o, si no está, `desarrollo`. Confirmá con
+- **Base destino**: la de `**Base:**` en `proposal.md` o, si no está, la base por defecto de un change
+  (`_shared/firebird-mcp.md`: la del `cliente` de `delphi-build.json`). Confirmá con
   `list-databases` que el alias existe y es válido. Si la activa es otra, avisalo: la escritura va
   igual a la base destino, pasada explícita en `base`.
 - **Escritura habilitada**: el server `firebird` conectado (`mcp__firebird__execute-query`, vía
@@ -155,7 +168,8 @@ No se "prueba a ver si anda" con una escritura.
 
 - Scripts en orden y, dentro de cada uno, sentencias en orden. `SET TERM` y el terminador final (`^`
   o `;`) no se envían: solo marcan dónde termina cada sentencia. Es el único tratamiento permitido del
-  texto.
+  texto. Sacá las sentencias con `<scripts>\partir-sql.ps1 -Script <script>` (o `-Sentencia <i>`
+  para una sola) y enviá su salida tal cual: no las copies a mano del archivo.
 - Una sentencia por llamada a `execute-query`, con `base` = la base destino en **todas** las llamadas
   (nunca la activa implícita), esperando cada resultado. Nunca `execute-batch-queries`
   para DDL: corre en paralelo, con commit por sentencia y sin cortar ante un error.
@@ -170,16 +184,18 @@ No se "prueba a ver si anda" con una escritura.
 
 ### 4.4 Registro en `aplicados/`
 
-Una vez aplicado el script (por vos, o confirmado por el desarrollador que lo corrió), movelo a
-`db-scripts/<change>/aplicados/<AAAAMMDD>-NN-<nombre>.sql` (fecha de aplicación), con esta primera
-línea y el resto sin cambios:
+Una vez aplicado el script (por vos, o confirmado por el desarrollador que lo corrió), registralo con
+`<scripts>\registrar-aplicado.ps1 -Script <pendientes/NN-x.sql> -Task <n.m> -Base <alias> -Por agente|manual`.
+Lo mueve a `db-scripts/<change>/aplicados/<AAAAMMDD>-NN-<nombre>.sql` (fecha de aplicación), con esta
+primera línea (reemplaza la línea mínima `-- Change: ... | Task: ...` si el script la trae) y el resto
+sin cambios:
 
 ```sql
 -- Change: <nombre-change> | Task: <n.m> | Base: <alias> | Por: <agente o manual> | Aplicado: AAAA-MM-DD
 ```
 
-Si tiene respaldo, renombralo a `rollback/<AAAAMMDD>-NN-<nombre>-rollback.sql` (misma fecha) sin
-sacarlo de `rollback/`. La task se marca `- [x]` recién después del movimiento.
+Si tiene respaldo, el script lo renombra a `rollback/<AAAAMMDD>-NN-<nombre>-rollback.sql` (misma
+fecha) sin sacarlo de `rollback/`. La task se marca `- [x]` recién después del movimiento.
 
 ### 4.5 Ejecución manual
 

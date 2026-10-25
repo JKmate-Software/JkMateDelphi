@@ -35,6 +35,6 @@
     "visitas":           { "dpr": "D:\\ProyectosJakemate\\Todos\\ModuloVisitas.dpr",           "uses": "VCSN\\modulovisitas\\UsesModuloVisitas.pas",                     "searchPaths": ["VCSN\\modulovisitas"] }
   },
 
-  "_cliente": "Cliente para el que estas trabajando: una clave de 'clientes' en delphi-defines.json (versionado). Los defines de la compilacion son los comunes + los del modulo + los de este cliente. 'activa' = el campo 'cliente' de la base activa de mcpFirebird (registro --bases + .firebird-activa del server firebird de .mcp.json; 'base' si no tiene). 'base' = sin defines de cliente. -Cliente lo pisa en una compilacion puntual.",
-  "cliente": "activa"
+  "_cliente": "Cliente por defecto de las compilaciones sueltas (obligatorio si no se pasa -Cliente: siempre se compila para un cliente puntual): una clave de 'clientes' en delphi-defines.json (versionado). Los defines de la compilacion son los comunes + los del modulo + los de este cliente. No sale de mcpFirebird ni de la base de consulta. -Cliente lo pisa (jkmate-apply lo pasa siempre, tomado de la task de compilacion). Tambien define la base por defecto de los scripts de un change: el alias del registro de mcpFirebird cuyo 'cliente' es este (ver .claude/skills/_shared/firebird-mcp.md).",
+  "cliente": ""
 }

@@ -2,9 +2,10 @@
   Compila un proyecto Delphi del repo con dcc32 para verificar un change (skill jkmate-apply).
   Lee la configuracion local de delphi-build.json (ver delphi-build.json.example) y los defines del
   equipo de delphi-defines.json (versionado), ambos en la raiz del repo. Defines de la compilacion:
-  comunes + modulos.<proyecto> + clientes.<cliente>. Cliente, en orden: -Cliente, "cliente" de
-  delphi-build.json (salvo "activa"), el campo "cliente" de la base activa de mcpFirebird (registro
-  --bases + archivo --activa del server "firebird" de .mcp.json) o 'base' (sin defines de cliente).
+  comunes + modulos.<proyecto> + clientes.<cliente>. Cliente, en orden: -Cliente o "cliente" de
+  delphi-build.json; sin ninguno, compilar da RESULTADO: CONFIG (siempre se compila para un cliente
+  puntual; -Listar y -Archivos no lo necesitan). No depende de la base activa de mcpFirebird:
+  "cliente": "activa" ya no se soporta y, sin -Cliente, da RESULTADO: CONFIG.
   Los .exe y .dcu van a la carpeta "salida" de la config, nunca a VCSN.
 
   Uso:
@@ -16,9 +17,11 @@
   extension) en las clausulas uses del UsesModulo*.pas ("uses" de cada proyecto) y del .dpr,
   ignorando los {$IFDEF}: ante la duda se compila de mas. Una unidad que no figura en ningun
   UsesModulo (core, frames, unidades auxiliares, aunque este en algun .dpr) devuelve todos los
-  proyectos.
+  proyectos. El propio UsesModuloXxx.pas de un proyecto devuelve solo ese proyecto.
 
   Salida: resumen con RESULTADO: OK | ERROR | CONFIG, los errores de compilacion y la ruta del log.
+  Con RESULTADO: ERROR, una linea "DIAGNOSTICO: ENTORNO ..." por cada F2613 de una unidad que no
+  existe en VCSN (falta traerla de JEDI VCS o es de terceros): no es un error del change.
   Exit code: 0 compilo, 1 errores de compilacion, 2 problema de configuracion o de entorno.
 #>
 param(
@@ -50,6 +53,10 @@ if (-not (Test-Path $Config)) {
   Salir-Config "No existe $Config. Copiar delphi-build.json.example a delphi-build.json y completarlo (dcc32, searchPaths, proyectos)."
 }
 
+if (-not (Test-Path (Join-Path $raiz 'VCSN'))) {
+  Salir-Config "No existe $(Join-Path $raiz 'VCSN'): las fuentes del ERP tienen que estar en la raiz del repo, con N: apuntando ahi. Correr tools\setup-entorno.ps1 (README, Setup inicial)."
+}
+
 try {
   $cfg = Get-Content -Raw -Encoding UTF8 $Config | ConvertFrom-Json
 } catch {
@@ -67,36 +74,15 @@ try {
 }
 $nombresClientes = @($defs.clientes.PSObject.Properties | ForEach-Object { $_.Name })
 
-# Cliente de la base activa de mcpFirebird: alias en el archivo --activa (default .firebird-activa)
-# y campo "cliente" de esa base en el registro --bases, ambos tomados del server "firebird" de
-# .mcp.json. Devuelve $null si no hay registro o base activa.
-function Cliente-BaseActiva {
-  $mcp = Join-Path $raiz '.mcp.json'
-  if (-not (Test-Path $mcp)) { return $null }
-  try { $args_ = @((Get-Content -Raw -Encoding UTF8 $mcp | ConvertFrom-Json).mcpServers.firebird.args) } catch { return $null }
-  $iBases = [Array]::IndexOf($args_, '--bases')
-  if ($iBases -lt 0 -or $iBases + 1 -ge $args_.Count) { return $null }
-  $bases = Resolver $args_[$iBases + 1]
-  $iActiva = [Array]::IndexOf($args_, '--activa')
-  $activa = Resolver $(if ($iActiva -ge 0 -and $iActiva + 1 -lt $args_.Count) { $args_[$iActiva + 1] } else { '.firebird-activa' })
-  if (-not (Test-Path $bases) -or -not (Test-Path $activa)) { return $null }
-  $alias = (Get-Content -Raw $activa).Trim()
-  if (-not $alias) { return $null }
-  try { $base = (Get-Content -Raw -Encoding UTF8 $bases | ConvertFrom-Json).bases.$alias } catch { return $null }
-  if (-not $base) { return $null }
-  $c = if ($base.cliente) { [string]$base.cliente } else { 'base' }
-  return @{ cliente = $c; origen = "base activa '$alias'" }
-}
-
-# Orden: -Cliente > "cliente" de delphi-build.json (salvo "activa" o vacio) > base activa > 'base'.
-$origenCliente = '-Cliente'
+# Orden: -Cliente > "cliente" de delphi-build.json; sin default. "activa" (ya no soportado) sin -Cliente = CONFIG.
+$origenCliente = 'de -Cliente'
 if (-not $Cliente) {
-  if ($cfg.cliente -and $cfg.cliente -ne 'activa') {
-    $Cliente = $cfg.cliente; $origenCliente = 'delphi-build.json'
+  if ($cfg.cliente -eq 'activa') {
+    Salir-Config "cliente: activa ya no se soporta: pone una clave de delphi-defines.json (clientes) en el ""cliente"" de delphi-build.json, o pasa -Cliente. Opciones: $($nombresClientes -join ', ')"
+  } elseif ($cfg.cliente) {
+    $Cliente = $cfg.cliente; $origenCliente = 'de delphi-build.json'
   } else {
-    $act = Cliente-BaseActiva
-    if ($act) { $Cliente = $act.cliente; $origenCliente = $act.origen }
-    else { $Cliente = 'base'; $origenCliente = 'sin base activa' }
+    $origenCliente = 'sin definir'
   }
 }
 
@@ -110,7 +96,8 @@ if ($Listar) {
     }
     Write-Output ("  {0,-18} {1} [{2}] uses={3}" -f $p.Name, $p.Value.dpr, $existe, $usesTxt)
   }
-  Write-Output "Clientes (delphi-defines.json): $($nombresClientes -join ', ') (actual: $Cliente, de $origenCliente)"
+  $actual = if ($Cliente) { "$Cliente, $origenCliente" } else { $origenCliente }
+  Write-Output "Clientes (delphi-defines.json): $($nombresClientes -join ', ') (actual: $actual)"
   exit 0
 }
 
@@ -143,6 +130,13 @@ if ($Archivos) {
   $detalle = @()
   foreach ($a in $Archivos) {
     $unidad = [IO.Path]::GetFileNameWithoutExtension($a.Trim())
+    # El propio UsesModulo*.pas de un proyecto: solo ese proyecto
+    $propios = @($indice | Where-Object { $_.EsUses -and ([IO.Path]::GetFileNameWithoutExtension($_.Fuente) -eq $unidad) })
+    if ($propios.Count -gt 0) {
+      $elegidos += @($propios | ForEach-Object { $_.Proyecto })
+      $detalle += "  $unidad -> " + (($propios | ForEach-Object { "$($_.Proyecto) (es su UsesModulo)" }) -join ', ')
+      continue
+    }
     $hits = @($indice | Where-Object { $_.Unidades.ContainsKey($unidad.ToLower()) })
     # Solo en .dpr (o en ninguno) = unidad del core que los demas proyectos usan indirectamente: todos
     if (@($hits | Where-Object { $_.EsUses }).Count -gt 0) {
@@ -170,6 +164,9 @@ if (-not (Test-Path $dcc32)) { Salir-Config "No se encuentra dcc32 en '$dcc32' (
 $dpr = Resolver $p.dpr
 if (-not (Test-Path $dpr)) { Salir-Config "No se encuentra el proyecto '$dpr' (proyectos.$Proyecto.dpr)." }
 
+if (-not $Cliente) {
+  Salir-Config "Falta el cliente: pasa -Cliente o pone una clave de delphi-defines.json (clientes) en el ""cliente"" de delphi-build.json. Opciones: $($nombresClientes -join ', ')"
+}
 if ($nombresClientes -notcontains $Cliente) {
   Salir-Config "Cliente '$Cliente' ($origenCliente) no esta en delphi-defines.json (clientes): agregalo o pasa -Cliente. Opciones: $($nombresClientes -join ', ')"
 }
@@ -253,7 +250,7 @@ $warnings = @($out | Where-Object { $_ -match '\bWarning\b(:| W\d{4})' })
 $ok = ($codigo -eq 0) -and ($errores.Count -eq 0)
 Write-Output ("RESULTADO: {0}" -f $(if ($ok) { 'OK' } else { 'ERROR' }))
 Write-Output "Proyecto: $Proyecto ($dpr)"
-Write-Output "Cliente: $Cliente, de $origenCliente [$defines]"
+Write-Output "Cliente: $Cliente, $origenCliente [$defines]"
 Write-Output "Modo: $(if ($Make) { 'make (-M)' } else { 'build completo (-B)' })"
 Write-Output "Exit code dcc32: $codigo | Errores: $($errores.Count) | Warnings: $($warnings.Count)"
 if ($faltantes.Count -gt 0) {
@@ -264,6 +261,18 @@ if ($faltantes.Count -gt 0) {
 if ($errores.Count -gt 0) {
   Write-Output "--- Errores (max. 50) ---"
   $errores | Select-Object -First 50 | ForEach-Object { Write-Output $_ }
+  # F2613 de una unidad que no esta en VCSN: falta en la copia local (entorno), no es error del change
+  $vcsn = Join-Path $raiz 'VCSN'
+  foreach ($e in $errores) {
+    if ($e -match "F2613 Unit '([^']+)' not found") {
+      $u = $Matches[1]
+      $enVcsn = @(Get-ChildItem -Path $vcsn -Recurse -Filter "$u.pas" -ErrorAction SilentlyContinue |
+        Where-Object { $_.FullName -notlike '*\__history\*' -and $_.FullName -notlike '*\__recovery\*' }).Count -gt 0
+      if (-not $enVcsn) {
+        Write-Output "DIAGNOSTICO: ENTORNO - la unidad '$u' no existe en VCSN: si es del ERP, traerla de JEDI VCS; si es de terceros, revisar searchPaths. No es un error del change."
+      }
+    }
+  }
 }
 Write-Output "Log completo: $log"
 if ($ok) { exit 0 } else { exit 1 }

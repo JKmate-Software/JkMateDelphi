@@ -5,8 +5,10 @@ description: >-
   openspec-sync-specs y después openspec-archive-change en un solo flujo, avisa si quedan scripts en
   db-scripts/<change>/pendientes/ sin aplicar o tasks de compilación/verificación sin cerrar, lista
   los scripts de aplicados/ que hay que llevar a las bases de los clientes y los archivos Delphi a
-  devolver (Check In) o agregar en JEDI VCS, y ofrece comentar o editar la tarea y comentar o cerrar el
-  ticket asociados en proposal.md, siempre con confirmación. Usar ante "archivá / cerrá / dá por
+  devolver (Check In) o agregar en JEDI VCS (marcando cuáles siguen tomados), ofrece comentar o
+  editar la tarea y comentar o cerrar el ticket asociados en proposal.md, sugiere crear una tarea por
+  cada task "(fuera del repo)" pendiente y ofrece el commit de la capa de planificación, siempre con
+  confirmación. Usar ante "archivá / cerrá / dá por
   terminado el change", aunque no se nombre este skill.
 ---
 
@@ -33,8 +35,10 @@ Son alertas, no bloqueos: no muevas ni edites nada, y si no hay nada que avisar,
 - **Rollback faltante**: un script destructivo del change que ya está en `aplicados/` sin su par en
   `rollback/`. `datos-prueba/` nunca genera aviso.
 - **Compilación o verificación sin cerrar**: tasks de "Compilar ..." o de verificación funcional
-  manual sin `- [x]` en `tasks.md`. `openspec-archive-change` también avisa de tasks incompletas;
-  acá destacá estas dos porque son las que dicen si el cambio funciona.
+  manual sin `- [x]` en `tasks.md`. Son las que dicen si el cambio funciona.
+- **Trabajo fuera del repo sin cerrar**: tasks marcadas `(fuera del repo)` sin `- [x]` (por ejemplo,
+  el reporte JK3 web). Listalas aparte de las anteriores: que sigan abiertas es esperable y no dice
+  que el cambio esté incompleto acá. El paso 7 ofrece cargarlas como tarea.
 
 ## 4. Sincronizar
 
@@ -44,37 +48,61 @@ pase siempre.
 
 ## 5. Archivar
 
-Invocá `openspec-archive-change <name>`. Va a encontrar los specs al día; dejá que haga su propia
-re-verificación y que maneje con el usuario cualquier artifact o task incompleta.
+Invocá `openspec-archive-change <name>` y dejá que haga su propia re-verificación de specs, pero sin
+repetir preguntas:
+
+- Si después del paso 4 todos los specs coinciden, no preguntes "Archive now / Sync anyway / Cancel":
+  ya se sincronizó. Solo si algo no coincide, pará y mostrá la diferencia.
+- Los avisos del paso 3 y el aviso de artifacts o tasks incompletas del archive van en **una sola**
+  confirmación ("hay N tasks sin cerrar: ...; ¿archivo igual?"). Si no hay nada que avisar, archivá
+  sin preguntar.
 
 ## 6. Qué hay que llevar a producción
 
 Solo si el archive terminó bien. Armá una lista para el desarrollador (no ejecutes nada):
 
 - **Scripts de BD para clientes**: los `.sql` de `db-scripts/<change>/aplicados/` en orden de
-  nombre, con su línea de encabezado. Indicá a qué clientes aplican: todos, o solo los de la variante
-  `{$IFDEF}` que dice `proposal.md`. Si hay bases de esos clientes en el registro de mcpFirebird, podés
-  ofrecer verificar (solo lectura, con `base`) si el objeto ya existe allí; no lo hagas sin que lo pida.
+  nombre, con su línea de encabezado. Indicá a qué clientes aplican en dos grupos:
+  - **Requerido en**: los clientes del pedido (ticket/tarea, `**Base:**` de `proposal.md`, cliente de
+    las tasks "Compilar ...") y los de la variante `{$IFDEF}` que dice `proposal.md`, si la hay.
+  - **Seguro para el resto**: si el script solo agrega objetos nuevos (sin `{$IFDEF}` ni cambios a
+    objetos existentes), decí que en las demás bases no hace daño y que se lleva con el actualizador.
+    Si modifica algo existente, decí qué consumidores de otros clientes pueden verse afectados
+    (`impacto` de `proposal.md`).
+
+  Si hay bases de esos clientes en el registro de mcpFirebird, podés ofrecer verificar (solo lectura,
+  con `base`) si el objeto ya existe allí; no lo hagas sin que lo pida.
 - **Ejecutables a regenerar**: los proyectos de las tasks "Compilar ..." de `tasks.md` (los que
   devuelve `compilar-delphi.ps1 -Archivos` para las unidades tocadas; todos, si tocó el core), con
   el cliente de cada uno.
 - **Archivos Delphi para JEDI VCS**: los `.pas`/`.dfm` que nombran `proposal.md` y `tasks.md`,
   separados en dos grupos: los modificados, para devolver (Check In), y los nuevos, para agregar al
-  proyecto de JEDI VCS. Mientras no se haga el Check In, siguen bloqueados para el resto del equipo.
+  proyecto de JEDI VCS. Mirá el atributo de solo lectura de cada uno en disco y marcalo:
+  **escribible = todavía tomado** (falta el Check In o el alta; bloquea al resto del equipo) o
+  **solo lectura = ya devuelto** (no hace falta hacer nada). Si no existe, decilo.
 
-## 7. Cerrar el loop con la tarea y el ticket
+## 7. Cerrar el loop: tarea, ticket y trabajo fuera del repo
 
-Solo si hay tarea o ticket y el archive terminó bien. Preguntá qué hacer y usá "Acciones sobre tareas
-y tickets" de `_shared/tickets-y-tareas.md`:
+Solo si el archive terminó bien. Para cada punto, preguntá qué hacer; si el usuario no quiere, no
+insistas.
 
-- **Tarea:** comentar que el change quedó implementado y archivado (podés incluir la lista del paso
-  6), o editarla. Marcarla como terminada no tiene tool: queda manual.
-- **Ticket:** comentarlo, cambiarle el estado, ambas cosas o nada.
-
-Si el usuario no quiere tocarlos, no insistas.
+- **Tarea** (si hay; usá "Acciones sobre tareas y tickets" de `_shared/tickets-y-tareas.md`):
+  comentar que el change quedó implementado y archivado (podés incluir la lista del paso 6), o
+  editarla. Marcarla como terminada no tiene tool: queda manual.
+- **Ticket** (si hay; mismo documento): comentarlo, cambiarle el estado, ambas cosas o nada.
+- **Trabajo fuera del repo** (tasks `(fuera del repo)` sin cerrar del paso 3): por cada una que no
+  tenga ya `(tarea #<n>)` en su línea, sugerí crearla con el skill `crear-tarea-dev`, con el change,
+  el ticket y lo que falta hacer. Las que ya tienen tarea, nombralas sin volver a ofrecerlo. No la
+  crees sin el ok.
 
 ## 8. Resultado
 
-Al resumen de `openspec-archive-change` (sin recortarlo) sumale los avisos del paso 3 si hubo, la
-lista del paso 6, y qué se hizo con la tarea y el ticket (comentado / editado / estado cambiado / sin
-acción / MCP no disponible).
+Al resumen de `openspec-archive-change` (sin recortarlo) sumale:
+
+- los avisos del paso 3, si hubo;
+- la lista del paso 6;
+- qué se hizo con la tarea, el ticket y el trabajo fuera del repo (comentado / editado / estado
+  cambiado / tarea creada / sin acción / MCP no disponible);
+- **git**: `git status --short -- openspec db-scripts docs`. Si hay cambios de la capa de
+  planificación sin commitear (el archive, los specs, los scripts del change, u otros archives
+  anteriores), listalos y ofrecé el commit. No lo hagas sin el ok y nunca agregues nada de `VCSN/`.

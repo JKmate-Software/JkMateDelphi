@@ -16,6 +16,14 @@ Capa sobre `openspec-propose`: la creación del change, el schema y la escritura
 prepara el contexto antes y ajusta los artifacts después. Solo planifica: no implementa código, no
 compila ni ejecuta scripts.
 
+**Datos reales en los artifacts:** `openspec/` y `db-scripts/` se versionan. En `proposal.md`, las
+specs, `design.md`, `tasks.md` y los comentarios de los `.sql`, no copies datos personales sacados de
+una base de cliente o de un ticket: nombres, documentos, domicilios, teléfonos o mails de clientes,
+proveedores, empleados, contactos o usuarios del sistema. Usá ejemplos anónimos ("el cliente A", "un
+usuario de caja"). Pueden quedar los datos que no identifican personas: números de comprobante,
+importes, fechas, conteos, códigos y nombres de sucursales, cuentas o tipos de comprobante, y el
+nombre de la empresa cliente de JKmate (la del ticket).
+
 ## 1. Contexto de origen
 
 Resolvé cuál de estas fuentes aplica; si no es evidente, preguntá una sola vez:
@@ -32,7 +40,7 @@ La trazabilidad es opcional, nunca bloqueante.
 
 Si hay ticket y existe `docs/explorations/<ticket>-*-validacion.md` (de `jkmate-ticket-validate`),
 sumalo al brief: la propuesta resuelve la necesidad y la alternativa recomendada o confirmada, no el
-pedido literal, y las preguntas que sigan abiertas en "Pendiente" son ambigüedades de alcance (paso 8).
+pedido literal, y las preguntas que sigan abiertas en "Pendiente" son ambigüedades de alcance (paso 9).
 Si no existe, seguí sin él y no invoques `jkmate-ticket-validate`.
 
 Si en la conversación no quedaron ubicadas las unidades Delphi involucradas, resolvelas según
@@ -60,8 +68,11 @@ del registro de mcpFirebird contra la que se desarrolla y se aplican los scripts
 **Base:** <alias> -- <archivo .fdb, de list-databases>
 ```
 
-Por defecto `desarrollo`; otra (p. ej. la copia de un cliente) solo si el desarrollador lo indica.
-`jkmate-apply` escribe siempre en esa base y avisa si la activa es otra.
+Por defecto, la base del `cliente` de `delphi-build.json`, resuelta según "Base por defecto de un
+change" de `_shared/firebird-mcp.md` (si hay varias candidatas o ninguna, preguntá); otra solo si el
+desarrollador lo indica. Antes de escribir la línea, verificá con `list-databases` que el alias
+existe y es válido, y tomá de ahí el archivo `.fdb`. `jkmate-apply` escribe siempre en esa base y
+avisa si la activa es otra.
 
 ## 4. Alcance Delphi en proposal.md
 
@@ -75,6 +86,15 @@ no genérico:
 - **Formularios nuevos**: tipo y clase base elegidos según `docs/conventions/dfm-formularios.md` §1,
   nombre de unidad/clase con el prefijo del tipo, y dónde se registra en el menú. El `ClassName` es
   contrato (`PROCESOS_SISTEMAS`): elegilo bien.
+- **Archivos en solo lectura**: por cada archivo existente de `VCSN/` a modificar (incluidos los
+  `UsesModulo*.pas` y `.dpr` donde se suma una unidad nueva), revisá el atributo de solo lectura
+  (`ls -l`, o `(Get-Item <ruta>).IsReadOnly` en PowerShell). Si está en solo lectura (no tomado en
+  JEDI VCS), anotalo junto a la unidad en `proposal.md` y en la task que la toca: "en solo lectura al
+  proponer: verificar al aplicar y, si sigue así, pedir el Check Out en JEDI VCS". Es una foto: el
+  desarrollador puede tomarlo antes de aplicar, y `jkmate-apply` vuelve a mirar el atributo. Nunca
+  quites el atributo.
+- **Nombres de componentes nuevos**: con los prefijos de `docs/conventions/formularios/general.md`
+  §2.4 (`CmbSucursal`, no `CBSucursal`). `design.md` y `tasks.md` usan los mismos nombres.
 
 ## 5. SQL de las tasks de BD (obligatorio si hay alguna)
 
@@ -117,16 +137,40 @@ Sobre `tasks.md`:
 - Cerrá cada grupo de tasks Delphi con una task **"Compilar `<proyecto>` (cliente `<c>`)"** por cada
   proyecto afectado, usando las claves de `proyectos` de `delphi-build.json` y de `clientes` de
   `delphi-defines.json` (si el cliente no está ahí, nombralo igual y anotá que falta cargar sus
-  defines). Los proyectos afectados no salen de la carpeta del
+  defines). El título lleva **siempre** un cliente real (no existe `base`): `jkmate-apply` lo pasa
+  tal cual como `-Cliente`. Es el cliente del ticket/tarea; si el cambio es para varios clientes,
+  una task por cliente y proyecto; si no está claro para cuál, preguntáselo al desarrollador. Los
+  proyectos afectados no salen de la carpeta del
   archivo (un proyecto junta formularios de varias carpetas): salen de
   `.claude/skills/jkmate-apply/scripts/compilar-delphi.ps1 -Archivos <unidades del grupo>`, que busca
   cada unidad en los `UsesModulo*.pas` y `.dpr` y, si no está en ningún `UsesModulo*` (core,
-  frames), devuelve todos. Si el cambio está bajo `{$IFDEF}`, compilá con el cliente del change
-  **y** con `base`.
-- Formulario nuevo: incluí el registro en el menú (`Fabrica.Registrar`) y el alta en
-  `PROCESOS_SISTEMAS`/permisos si corresponde (script de BD por `pendientes/`).
+  frames), devuelve todos. Una unidad **nueva** todavía no figura en ninguno: pasale al script el
+  `UsesModulo*.pas` (o el `.dpr`) donde se la va a agregar, que es el que define el proyecto. Si
+  el cambio toca código bajo `{$IFDEF}` que comparten otras variantes, sumá una task con un cliente
+  de esa otra variante (preguntá cuál al desarrollador).
+- Formulario nuevo: incluí el registro en el menú (`Fabrica.Registrar`) y el alta de la unidad en el
+  `UsesModulo*.pas` del proyecto. `PROCESOS_SISTEMAS` **no** lleva script: lo completa
+  `TFabrica.LlenarBase` la primera vez que el usuario administrador abre el módulo compilado (ver
+  `docs/conventions/formularios/general.md` §9). La verificación manual incluye ese paso y la
+  asignación de permisos al perfil que corresponda.
+- Tasks planas: cada checkbox es `- [ ] X.Y <descripción>` con su número. Los casos a probar dentro de
+  una task van como lista sin checkbox (`  - <caso>`), nunca como sub-checkboxes: el apply cuenta cada
+  checkbox como una task, y uno sin número no se puede referenciar ni marcar con criterio. Antes de
+  terminar, revisá que ninguna línea con sangría empiece con `- [ ]` (`grep -nE '^\s+- \[' tasks.md`
+  tiene que dar vacío).
+- Cada "Verificar ..." de una task tiene que aplicar al contenido real: no pidas verificar acentos de
+  un texto que no los tiene, ni un `uses` que la task no toca.
+- **Rendimiento de un SP o consulta**: no pidas `get-execution-plan` (el MCP no devuelve el plan,
+  ver `_shared/firebird-mcp.md`). Pedí revisar los índices de las columnas del filtro y medir con
+  `analyze-query-performance` sobre un rango realista.
 - Incluí una task final de **verificación funcional manual** por el desarrollador (abrir el
   formulario, el caso del ticket): el agente no puede ejecutar la UI.
+- **Trabajo fuera del repo** (reporte o formulario JK3 web, webservice, otro repo, configuración en
+  el cliente): va como task con el prefijo fijo `(fuera del repo)` después del número
+  (`- [ ] 3.1 (fuera del repo) Armar en JK3 ...`), para que `jkmate-archive` la distinga. Al terminar
+  la propuesta, por cada una sugerí crear la tarea con el skill `crear-tarea-dev` (con el change, el
+  ticket y lo que hay que hacer); si se crea, agregá `(tarea #<n>)` al final de la línea de la task.
+  No la crees sin el ok.
 
 ## 8. Convenciones
 

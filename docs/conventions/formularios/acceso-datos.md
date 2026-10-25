@@ -35,4 +35,16 @@ FormatFechaDb(d), FormatStringDb(s), FormatFloatDb(f), FormatBooleanDb(b)   // f
 Reglas:
 - Para SQL armado por concatenación se usan `FormatStringDb` / `FormatFechaDb` / `FormatFloatDb`. **No** se concatenan strings del usuario sin pasar por `FormatStringDb` (o `QuotedStr`). Es preferible usar **parámetros** (`:X` + `ValCampo('X')`).
 - Si hay que abrir varios datasets seguidos en un ABM, se encierran entre `Db.SuspenderEventos` y `Db.ActivarEventos`.
+- **`Db.Abrir` con un nombre ya abierto da error** (`ErrorMiDbDatasetAbierto`): el nombre queda registrado en el pool del `Db`. Para re-consultar, `ds.Cerrar` + `ValCampo` + `ds.Abrir` sobre el mismo dataset, o `ds.ReAbrir(Sql, tcConsulta)`.
+- **Parámetros que pueden ir en `NULL`** (filtro "todos" de un SP): `ValCampo` no tiene forma de asignar nulo. Se arma el SQL con `FormatFechaDb`/`IntToStr` o el literal `NULL`, y se abre con `AbrirUnico`, que no registra el nombre; el dataset anterior se libera antes:
+  ```pascal
+  AdmGrilla.Dataset := nil;
+  FreeAndNil(dsDatos);
+  dsDatos := Db.AbrirUnico('DATOS', 'SELECT * FROM PROC_X(' + FormatFechaDb(FechaDesde.Date) + ',' +
+    IfThen(Cod = -1, 'NULL', IntToStr(Cod)) + ')', tcConsulta);
+  ```
+  y `dsDatos.Free` en `FormDestroy`.
+- **SP con contrato `RESULTADO`/`MENSAJE_ERROR`**: antes de llenar la grilla, si `ds.EstaVacio` avisar que no hay datos; si `ds.ValCampo('RESULTADO').ComoInteger = 0`, mostrar `MENSAJE_ERROR` y no llenar.
+- **Abrir un formulario registrado por nombre**: `Fabrica.Clases['TFormX'].Create(Self)` hace un `Assert` si la clase no está registrada en ese ejecutable; validar antes con `Fabrica.ClaseRegistrada('TFormX')`.
+- **`MessageDlg` en unidades nuevas**: sumar `System.UITypes` al `uses` de la interface (sin eso, el compilador da el hint H2443 porque no puede expandir `MessageDlg` inline).
 - Antes de inventar un SQL, conviene verificar en el catálogo de la base (MCP `conocimiento-jkmate-mcp` / `asistente-jakemate-local`) que la tabla, las columnas y el SP existan. Si no se pueden verificar, se marcan como **supuesto** en el resumen de entrega.

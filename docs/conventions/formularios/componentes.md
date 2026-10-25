@@ -32,11 +32,23 @@ Hay que limitarse a este catálogo. Son las clases efectivamente instaladas y us
 | `TJvDatePickerEdit` | JvDatePickerEdit | Fecha en ABM (alternativa a TDateTimePicker). Admite `RegistrarFecha` | `Width = 113` |
 | `TPlannerDatePicker` | PlannerDatePicker | Legado. No usar en lo nuevo | |
 | `TBitBtn` | Buttons | Botones de acción | `Caption Width = 105 Height = 25 TabOrder OnClick`, `Kind` opcional |
-| `TAdvStringGrid` | AdvGrid, BaseGrid | **Grilla estándar**. Las columnas se definen por código con `TAdmGrilla` | ver plantilla §7.4 en [tipo-c-proceso.md](tipo-c-proceso.md) |
+| `TAdvStringGrid` | AdvGrid, BaseGrid | **Grilla estándar**. Títulos y campos por código con `TAdmGrilla`; `ColCount` y `FixedRowAlways = True` en el DFM | ver plantilla §7.4 en [tipo-c-proceso.md](tipo-c-proceso.md) |
 | `TDBGrid` | DBGrids | Legado. Preferir TAdvStringGrid | |
 | `TCheckListBox` | CheckLst | Selección múltiple corta (sucursales, estados) | |
 | `TDataSource` | DB | Puente dataset ↔ controles | `AutoEdit = False Left Top`. **Sin** `DataSet` |
 | `TProgressBar` | ComCtrls | Solo el heredado del diálogo | |
+
+**`TJkMtComboBox` con `CrearLista`** (unidad `VCSN\aplicvarias\componentes\JkMtComboBox.pas`): el `SELECT` trae primero el texto visible y después la clave. `Columna[0]` son los `Items` (texto) y `Columna[1]` las claves, como strings, en el mismo orden. Para un filtro con opción "todos":
+
+```pascal
+CmbSucursal.CrearLista('SELECT NOMBRE, COD_SUCURSAL FROM SUCURSALES ORDER BY NOMBRE');
+CmbSucursal.Columna[0].Insert(0, '(Todas)');
+CmbSucursal.Columna[1].Insert(0, '-1');      // clave -1 = sin filtro (se pasa NULL al SP)
+CmbSucursal.ItemIndex := 0;
+// clave elegida: CmbSucursal.Columna[1][CmbSucursal.ItemIndex]
+```
+
+`CrearLista` abre su propia conexión: se puede llamar en `FormShow` sin datasets previos.
 
 **Glyphs (`Glyph.Data`, `Picture.Data`, `Bitmap`): no inventar hex.** Un botón sin glyph es válido. Para el botón "abrir ficha" del ABM se puede copiar literalmente el `Glyph.Data` del `BtnAbmEstadosMesas` de `moduloventas\FichaMozos.dfm`, que es el ícono estándar repetido en todos los ABM.
 

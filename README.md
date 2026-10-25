@@ -15,6 +15,7 @@ openspec/             # planificación spec-driven: changes/, specs/, config.yam
 db-scripts/           # scripts SQL por change: pendientes/aplicados/rollback/datos-prueba
 docs/                 # convenciones, exploraciones, validaciones y cotizaciones para clientes
 workspace/            # insumos temporales del change en curso, sin versionar
+tools/                # setup-entorno.ps1: instalador/verificador del entorno
 delphi-defines.json   # defines de compilación por módulo y por cliente
 ```
 
@@ -43,6 +44,25 @@ Los archivos de `VCSN/` que se modifican tienen que estar tomados (Check Out) en
 lo pide y nunca quita el atributo de solo lectura.
 
 ## Setup inicial
+
+Requisitos: git, `gh` autenticado, Node 18+, Delphi 10 (`dcc32`) y el CLI de Claude Code.
+
+1. **Clonar el repo** (ej. `gh repo clone JKmate-Software/JkMateDelphi D:\Desarrollo\Delphi`).
+2. **Fuentes del ERP en `<repo>\VCSN`**: la carpeta de trabajo de JEDI VCS va en la raíz del repo,
+   con ese nombre y como carpeta real (no junction), y `N:` apunta ahí. Si hoy está en otro lado:
+   cerrar Delphi y JEDI VCS, mover la carpeta a `<repo>\VCSN`, volver a apuntar `N:` (y cualquier
+   otra unidad `subst` que apuntara adentro, como `P:`) y cambiar esas rutas donde se montan las
+   unidades al iniciar Windows. El IDE y JEDI VCS trabajan sobre `N:`, así que no cambian.
+3. **Instalador**: revisa y crea lo que falta, con confirmación en cada cambio. Si encuentra
+   problemas con `VCSN` o con `N:`, deja los comandos exactos para esa máquina en "Pasos manuales".
+   ```
+   powershell -ExecutionPolicy Bypass -File tools\setup-entorno.ps1 -Modo Inicializar
+   ```
+   `-SoloVerificar` informa sin tocar nada. Sin `-Modo` (o `-Modo Actualizar`) además hace
+   `git pull --ff-only` del repo y de mcpFirebird y actualiza el plugin: conviene correrlo de vez en
+   cuando.
+
+Detalle de lo que configura el instalador (por si hay que hacerlo o revisarlo a mano):
 
 1. **Plugin de Claude Code** (convenciones SQL y de seguridad que usan los skills). Está declarado en
    `.claude/settings.json`; si no se instala solo:
@@ -81,14 +101,19 @@ lo pide y nunca quita el atributo de solo lectura.
 
 4. **Compilación** (la usa `jkmate-apply`) — copiar `delphi-build.json.example` a
    `delphi-build.json`, revisar la ruta de `dcc32` y de cada `.dpr`
-   (`D:\ProyectosJakemate\Todos\`). Con `"cliente": "activa"` compila con el `cliente` de la base
-   activa; también se puede fijar una clave de `delphi-defines.json` o `base`.
+   (`D:\ProyectosJakemate\Todos\`). Siempre se compila para un cliente puntual: `-Cliente`
+   (`jkmate-apply` lo pasa siempre, tomado de la task de compilación) o, si no se pasa, el
+   `cliente` de `delphi-build.json` (una clave de `delphi-defines.json`). Sin ninguno de los dos, el
+   script responde `RESULTADO: CONFIG`. No depende de la base del MCP. Si tu `delphi-build.json`
+   tiene un valor viejo (`"activa"` o `"base"`, que ya no existen), reemplazalo por una clave de
+   `delphi-defines.json`.
    Requiere montadas las unidades del Library Path del IDE:
    - `N:` -> `VCSN` (`subst N: D:\Desarrollo\Delphi\VCSN`).
    - `O:` -> componentes de terceros y propios: TMS, JVCL, ICS, JkMt
      (`subst O: D:\Desarrollo\Componentes_DXE10`, o donde estén en tu máquina).
 
-   Prueba: `powershell -NoProfile -ExecutionPolicy Bypass -File .claude\skills\jkmate-apply\scripts\compilar-delphi.ps1 -Proyecto compras`
+   Prueba: `powershell -NoProfile -ExecutionPolicy Bypass -File .claude\skills\jkmate-apply\scripts\compilar-delphi.ps1 -Proyecto compras -Cliente honduras`
+   (o el cliente con el que trabajes)
    tiene que terminar en `RESULTADO: OK`.
 
 5. **Tickets JakeMate** (`tickets-jkmate-mcp`) y catálogo (`conocimiento-jkmate-mcp`): conectores de

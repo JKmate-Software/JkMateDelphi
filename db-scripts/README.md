@@ -24,7 +24,7 @@ La división no es DDL vs DML sino **persiste vs descartable**:
 | Carpeta | Qué va | Nombre | Ciclo de vida |
 |---|---|---|---|
 | `pendientes/` | Scripts sin confirmar | `NN-<nombre>.sql` (`NN` = orden de ejecución: `01`, `02`...) | Pasa a `aplicados/` o se borra |
-| `aplicados/` | Lo que cambió la base de desarrollo y debe persistir (y llegar a los clientes): DDL, seeds de catálogo, migraciones de datos | `AAAAMMDD-NN-<nombre>.sql` | Inmutable |
+| `aplicados/` | Lo que cambió la base del change y debe persistir (y llegar a los clientes): DDL, seeds de catálogo, migraciones de datos | `AAAAMMDD-NN-<nombre>.sql` | Inmutable |
 | `rollback/` | Estado previo a un cambio destructivo | `NN-<nombre>-rollback.sql`; al aplicar, toma la fecha del aplicado | Permanente |
 | `datos-prueba/` | Datos de humo o de desarrollo | `<nombre>.sql` | Descartable; no pasa por confirmación ni llega a `aplicados/` ni a clientes |
 
@@ -58,30 +58,48 @@ La división no es DDL vs DML sino **persiste vs descartable**:
    solo ok autoriza a aplicar todo el grupo mostrado. La aprobación del change o un "seguí" genérico
    **no** valen como confirmación. Si un archivo cambia, se agrega o se quita después del ok, hace
    falta un ok nuevo.
-3. **Aplicación** en la base del change (`**Base:**` de `proposal.md`, por defecto `desarrollo`),
+3. **Aplicación** en la base del change (`**Base:**` de `proposal.md`; por defecto, la base del
+   registro del `cliente` de `delphi-build.json`, ver `.claude/skills/_shared/firebird-mcp.md`),
    según si el server `firebird` está conectado y tiene `ALLOW_RAW_SQL=true` en `.mcp.json`:
    - **Por el agente**: ejecuta el contenido confirmado, en orden, una sentencia por llamada a
      `execute-query` con `base` explícita, y se detiene en el primer error (sin rollback: el reporte
-     detalla qué quedó aplicado). Nunca usa `execute-batch-queries` para DDL.
+     detalla qué quedó aplicado). Nunca usa `execute-batch-queries` para DDL. Las sentencias salen de
+     `.claude/skills/jkmate-apply/scripts/partir-sql.ps1` (sin `SET TERM` ni terminador), no de una
+     copia a mano.
    - **Manual** (fallback): el desarrollador corre los scripts confirmados a mano si el server no
      está conectado o no tiene escritura habilitada, o si una sentencia fue rechazada con
      `SECURITY_ERROR` por el filtro `validateSql`. En ese caso el script **no** se reescribe para
      esquivar el filtro.
 4. **Registro**: recién cuando el script se aplicó (por el agente, o tras confirmar el desarrollador
    que lo corrió a mano), se mueve a `<change>/aplicados/AAAAMMDD-NN-<nombre>.sql` con este encabezado
-   en la primera línea, y la task se marca como hecha:
+   en la primera línea, que **reemplaza** a la línea `-- Change: ... | Task: ...` del encabezado
+   mínimo (el resto del encabezado queda igual), y la task se marca como hecha:
 
    ```sql
    -- Change: <nombre-change> | Task: <n.m> | Base: <alias> | Por: <agente o manual> | Aplicado: AAAA-MM-DD
    ```
 
-   Si tiene respaldo, se renombra con el mismo prefijo de fecha y se queda en `rollback/`.
+   Si tiene respaldo, se renombra con el mismo prefijo de fecha y se queda en `rollback/`. Las dos
+   cosas las hace `.claude/skills/jkmate-apply/scripts/registrar-aplicado.ps1`.
+
+## Límites conocidos
+
+- **Sin atomicidad multi-sentencia**: cada `execute-query` hace su propio commit. Si un grupo falla a
+  mitad, lo anterior ya quedó aplicado. Mitigación: parar en el primer error, reportar qué se aplicó
+  y escribir scripts reejecutables (`CREATE OR ALTER`, verificaciones contra `RDB$*`).
+  `execute-batch-queries` no sirve como transacción: no se usa para DDL.
+- **Falsos positivos que siguen en `validateSql`**: un bloque PSQL (procedure, trigger,
+  `EXECUTE BLOCK`) que tiene `;` seguido de `DROP`, y un DDL que no es PSQL con `UNION SELECT` o con
+  varias sentencias, pueden salir rechazados con `SECURITY_ERROR` aunque sean legítimos. Ese script
+  lo corre el desarrollador a mano; nunca se reescribe para esquivar el filtro. Historia y casos:
+  `D:\Desarrollo\_Repos\mcpFirebird\ISSUE_FILTRO_SEGURIDAD_SQL.md`.
 
 ## Despliegue en bases de clientes
 
-`aplicados/` significa **aplicado en la base del change** (normalmente desarrollo). Las bases de los
-clientes se actualizan aparte (actualizador / instalación), nunca desde los skills: las copias de
-clientes del registro de mcpFirebird son para consultar. Al archivar el change, `jkmate-archive` lista los scripts de `aplicados/` en orden
+`aplicados/` significa **aplicado en la base del change** (por defecto, la base local de trabajo del
+`cliente` de `delphi-build.json`). Las bases reales de los clientes se actualizan aparte
+(actualizador / instalación), nunca desde los skills: de las bases del registro de mcpFirebird, solo
+la del change recibe escrituras; las demás son para consultar. Al archivar el change, `jkmate-archive` lista los scripts de `aplicados/` en orden
 para que el desarrollador los lleve a los clientes que correspondan (todos, o solo los de la
 variante `{$IFDEF}` del change).
 
@@ -108,7 +126,7 @@ Idempotentes, con este encabezado:
 
 ```sql
 -- DATOS DE PRUEBA - NO EJECUTAR EN PRODUCCIÓN
--- Base destino: desarrollo | Change: <nombre-change>
+-- Base destino: <alias de la base del change> | Change: <nombre-change>
 -- Limpieza: <DELETE que lo deshace, o "idempotente: reejecutable">
 ```
 

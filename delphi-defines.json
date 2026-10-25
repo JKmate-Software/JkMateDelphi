@@ -1,5 +1,5 @@
 {
-  "_leeme": "Defines de compilacion del equipo (versionado). Un proyecto se compila con comunes + modulos.<proyecto> + clientes.<cliente>. Las claves de 'modulos' son las de 'proyectos' en delphi-build.json; el cliente con el que se trabaja se elige en delphi-build.json ('cliente') o con -Cliente. 'base' = sin defines de cliente. Tomado de los .dproj y .optset de D:\\ProyectosJakemate\\Todos.",
+  "_leeme": "Defines de compilacion del equipo (versionado). Un proyecto se compila con comunes + modulos.<proyecto> + clientes.<cliente>. Las claves de 'modulos' son las de 'proyectos' en delphi-build.json; el cliente con el que se trabaja se elige en delphi-build.json ('cliente') o con -Cliente. Tomado de los .dproj y .optset de D:\\ProyectosJakemate\\Todos.",
 
   "comunes": ["WEBBROWSER", "DELPHIXE", "DELPHIXE2", "D_XE2"],
 
@@ -20,7 +20,6 @@
   },
 
   "clientes": {
-    "base": [],
     "descanso": ["PRJ_DESCANSO", "PRJ_SERVICIOS_SOCIALES", "PRJ_FUNERARIA", "PRJ_PARQUE", "CON_CREDITO_COMPLETO", "PRJ_CONTROL_ASIG_COMP",
                  "PRJ_EMITE_COMP_COBRANZAS", "DOMICILIO_CONCALLE", "PRJ_FINGER", "PRJ_INVERTIR"],
     "honduras": ["PRJ_HONDURAS", "PRJ_ECUADOR", "PRJ_JVA", "PRJ_SERVICIOS_SOCIALES", "PRJ_FUNERARIA", "PRJ_PARQUE", "CON_CREDITO_COMPLETO",

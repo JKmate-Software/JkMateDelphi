@@ -20,6 +20,7 @@
 - **Componente nuevo:** se usa `object Nombre: TClase`.
 - **Frame:** se usa `inline Nombre: TClaseFrame` (ver §7.6 en [tipo-c-proceso.md](tipo-c-proceso.md#76-frames-reutilizables-vcsnframes)).
 - **No re-declarar heredados que no cambian.** El IDE suele volcar ruido (paneles de `StatusBar` con todo el bloque `Progress.*`, `NAVIGATORDBUS.Hints`, `Bitmap` del `ImageList`). **No se debe generar a mano.** Si el IDE lo agrega después, no pasa nada.
+- **El IDE reescribe el DFM al guardar**: agrega `[n]`, `ControlLook.*`, `ColWidths`/`RowHeights`, el `Bitmap` de `ImageEnable`... Un DFM que el desarrollador ya abrió y guardó no es el que se escribió a mano: hay que releerlo antes de volver a editarlo. Y si se edita mientras está abierto en el IDE, hay que cerrarlo **sin guardar** antes de reabrirlo, o el IDE pisa la edición.
 - **Índice de creación `[n]`:** el IDE lo pone en objetos nuevos de primer nivel que quedan intercalados entre heredados (`object GroupBox1: TGroupBox [2]`).
   - **Regla para redactar:** colocar todos los componentes nuevos **después** de los `inherited` del mismo nivel y **sin** `[n]`. Delphi lo acepta y el IDE lo normaliza al guardar.
   - Si se intercala un `object` antes de un `inherited`, sí hay que poner `[n]`, con n igual a su posición entre los hermanos.
@@ -87,3 +88,8 @@ initialization
 - **Codificación:** los `.pas` se guardan en ANSI (Windows-1252). En este documento los literales con acentos se muestran legibles, pero en el archivo real tienen que quedar en ANSI. En el `.dfm` se escapan como `#243`.
 - Si el form es exclusivo de un módulo, se envuelve en `{$IF DEFINED (PRJ_MOD_VENTAS)} ... {$IFEND}`.
 - Además de los menús, la base usa el `ClassName` para buscar el proceso en `PROCESOS_SISTEMAS` (permisos, ayuda, mails). Por eso **el nombre de la clase es parte del contrato**: hay que elegirlo bien y no renombrarlo.
+- **El alta en `PROCESOS_SISTEMAS` es automática: no lleva script.** `TFabrica.LlenarBase` (`VCSN\UFabrica.pas`) recorre las clases registradas:
+  - **Clase nueva:** la da de alta con `PROCESO` = `ClassName`, `NOMBRE` = título del menú, la categoría (crea la de `CAT_PROCESOS` si falta), `SUB_CATEGORIA` = submenú y la marca del módulo.
+  - **Clase existente:** le actualiza el nombre, la subcategoría y la marca del módulo.
+  - **Reportes:** los registrados con `RegistrarReport` van del mismo modo a `FORMATOS_IMPRESION`.
+- **Cuándo corre:** solo al iniciar el ejecutable con el usuario administrador (`_CodUsuario = _CodUsuarioAdmin`, en `MainModulos.pas`). Hasta que el admin abra una vez el módulo compilado, el proceso nuevo no existe en `PROCESOS_SISTEMAS` y no se le pueden asignar permisos; después los asigna el administrador como a cualquier proceso.

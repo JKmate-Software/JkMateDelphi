@@ -48,7 +48,7 @@ operations:
     guidance:
       - Usar el skill jkmate-apply (edición ANSI segura, compilación con dcc32, flujo de scripts de BD)
       - Respetar encoding ANSI/CRLF y DFM de texto; no reescribir archivos completos si basta con editar
-      - No quitar el atributo de solo lectura de archivos de VCSN/ (no tomados en JEDI VCS: el Check Out lo hace el desarrollador)
+      - "No quitar el atributo de solo lectura de archivos de VCSN/ (no tomados en JEDI VCS: el Check Out lo hace el desarrollador)"
       - No tocar .dcu, __history ni __recovery
       - Parámetros SQL (:X) o FormatStringDb/FormatFechaDb; nunca concatenar input sin escapar
       - Transacciones con Db.BeginTransaction + try/except + Rollback
@@ -57,4 +57,3 @@ operations:
   archive:
     guidance:
       - Usar el skill jkmate-archive
-      - Listar los scripts SQL de db-scripts/<change>/aplicados/ que hay que aplicar en las bases de clientes

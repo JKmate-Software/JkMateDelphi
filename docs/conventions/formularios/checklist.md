@@ -22,6 +22,7 @@
 - [ ] Los `TabOrder` son únicos por contenedor y siguen el orden de lectura. En ABM el primer contenedor tiene 11 o más; en Diálogo los controles arrancan en 4.
 - [ ] Ningún control queda fuera del área útil ni tapado por la botonera, la status bar o los botones del diálogo.
 - [ ] En reportes, `Size.Values` es coherente con los px (§8.2 en [tipo-d-reporte.md](tipo-d-reporte.md)) y las columnas de la cabecera están alineadas con las del detalle.
+- [ ] Cada `TAdvStringGrid` con `TAdmGrilla` declara `ColCount` = cantidad de campos de su `CrearGrilla`, `FixedRowAlways = True`, y no trae `ColWidths`/`RowHeights` de otro tamaño (§7.4 en [tipo-c-proceso.md](tipo-c-proceso.md)). Ningún índice de `OcultarColumnas`/`SetColumnas*` es `>= ColCount`.
 
 **Coherencia con el `.pas`**
 - [ ] Cada `object`/`inline` nuevo del DFM tiene su campo en la sección published de la clase, con el mismo nombre y tipo. Los `inherited` no se re-declaran en el `.pas`.
@@ -60,6 +61,7 @@
 | Diálogo | `VCSN\moduloventas\FormSeleccionarMotivoAnulacion.*`, `DialogoFecha.*` | Combo por SQL, validación en Aceptar |
 | Proceso con reporte | `VCSN\moduloventas\uListadoCobranzasDiara.*`, `UListadoGarantes.*` | Filtros de fecha y llamada a QR |
 | Proceso con acción | `VCSN\moduloventas\UAnularRemitos.*`, `uActualiacionMasivaCli.*` | Paneles alineados, SP, transacción |
+| Listado con grilla | `VCSN\modulocentral\uFormListadoEventos.*` | Filtros + SP + `TAdmGrilla` (`ColCount`, `FixedRowAlways`, `AjustarColumnas`) |
 | Reporte simple | `VCSN\moduloventas\ReportDeudasClientesxFechas.*` | Patrón de `QuickRepBeforePrint` |
 | Reporte con grupos (formato nuevo, apaisado) | `VCSN\moduloventas\ReportCobranzaUltCuotaDuran.dfm` | Mejor plantilla QR5/6 |
 | Reporte con grupos configurables | `VCSN\moduloventas\ReportDocumentosCobrar.*` | `RegistrarGrupo` / `RegistrarTitulo` (formato viejo: copiar solo la lógica) |

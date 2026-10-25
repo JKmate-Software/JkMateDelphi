@@ -117,13 +117,16 @@ inherited FormProcesoEjemplo: TFormProcesoEjemplo
     Height = 351
     Cursor = crDefault
     Align = alClient
+    ColCount = 8
     DefaultRowHeight = 21
     FixedCols = 0
+    RowCount = 2
     Options = [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine, goRangeSelect, goDrawFocusSelected, goColSizing, goEditing]
     TabOrder = 1
     ColumnSize.Stretch = True
     FloatFormat = '%.2f'
     SortSettings.Show = True
+    FixedRowAlways = True
   end
   object PnlBotones: TPanel
     Left = 15
@@ -164,12 +167,22 @@ inherited FormProcesoEjemplo: TFormProcesoEjemplo
   end
 end
 ```
-- **`TAdvStringGrid`:** las columnas (`ColCount`, títulos, anchos) **no** se definen en el DFM. Se crean por código con `TAdmGrilla` (unidad `FuncionesGrilla`):
-  - `CrearGrilla([campos],[títulos],[],[])`
+- **`TAdvStringGrid`:** títulos, campos y formatos se definen por código con `TAdmGrilla` (unidad `FuncionesGrilla`), pero la **cantidad de columnas sale del DFM**:
+  - `ColCount` en el DFM = cantidad de campos de `CrearGrilla`. `CrearGrilla` carga títulos y campos pero **no cambia `ColCount`**: si el DFM no lo declara (queda en 5) se ven menos columnas y `OcultarColumnas`/`SetColumnas*` sobre un índice mayor dan `EInvalidGridOperation: Grid index out of range` en ejecución (compila igual).
+  - `FixedRowAlways = True`: sin eso la fila 0 no queda fija y los títulos no se ven.
+  - `RowCount = 2` (títulos + una fila vacía).
+  - Listado de solo lectura: sacar `goEditing` de `Options` y poner `AdmXxx.SoloLectura := True`.
+  - No dejar en el DFM `ColWidths`/`RowHeights` con otra cantidad de elementos que `ColCount`/`RowCount`: el IDE no abre el form ("Error reading ...ColWidths: Invalid property value"). Los anchos los ajusta el código.
+- **Secuencia en el `.pas`:**
+  - `Adm := TAdmGrilla.Create(Grilla);` en `FormShow`. Con el `SincDb` por defecto (`True`) agrega una columna oculta propia al final: no se cuenta en `ColCount`.
+  - `CrearGrilla([campos],[títulos],[],[])`: misma cantidad de campos y títulos; título `''` para las columnas que se ocultan.
   - `SetColumnasFechas / SetColumnasMonedas / SetColumnasBooleanas`
-  - `OcultarColumnas`
-  - `LlenarGrillaDb`
+  - `OcultarColumnas` (códigos internos)
+  - En cada búsqueda: `Adm.Dataset := ds; Adm.LlenarGrillaDb; Adm.AjustarColumnas(True, False, 10);` (anchos según el contenido, sin mostrar las ocultas).
+  - `Adm.Free` en `FormDestroy` (override con `inherited` al final).
+  - Imprimir y exportar a Excel salen del menú contextual de la grilla: no hace falta un reporte QuickReport para un listado.
 - **Índices de columna:** se declaran como constantes `colXxx` al principio de la unidad.
+- **Modelo verificado de listado con grilla:** `VCSN\modulocentral\uFormListadoEventos.*`.
 
 ### 7.5 `.pas` de acompañamiento: patrón de acción con transacción
 ```pascal
