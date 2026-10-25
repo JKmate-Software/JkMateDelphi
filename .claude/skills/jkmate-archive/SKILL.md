@@ -111,6 +111,18 @@ Al resumen de `openspec-archive-change` (sin recortarlo) sumale:
 - qué se hizo con la tarea, el ticket y el trabajo fuera del repo (comentado / editado / tarea
   creada / sin acción / MCP no disponible), más el recordatorio de pasar la tarea a Finalizada y
   cerrar el ticket en el portal;
-- **git**: `git status --short -- openspec db-scripts docs`. Si hay cambios de la capa de
-  planificación sin commitear (el archive, los specs, los scripts del change, u otros archives
-  anteriores), listalos y ofrecé el commit. No lo hagas sin el ok y nunca agregues nada de `VCSN/`.
+- **git, solo este change**: cada desarrollador puede tener varios changes abiertos a la vez, así que
+  el commit lleva únicamente las rutas de este change:
+  - `openspec/changes/archive/<fecha>-<name>/` y `openspec/changes/<name>/` (la ruta vieja, para que
+    el `mv` quede registrado como borrado si estaba commiteada);
+  - `openspec/specs/<capacidad>/` por cada carpeta de `specs/` del change archivado;
+  - `db-scripts/<name>/`;
+  - los `.md` de `docs/` del ticket o del change (`docs/explorations/<ticket>-*`, validaciones,
+    cotizaciones), si existen.
+
+  Usá solo las rutas que existen en disco o que git conoce (`git ls-files -- <ruta>` no vacío): una
+  ruta que no matchea nada hace fallar `git add`. Mostrá `git status --short -- <rutas>` y ofrecé el
+  commit; con el ok, `git add -A -- <rutas>` y `git commit -m "Archivar <name>" -- <rutas>` (con las
+  rutas explícitas no entra nada más, aunque haya otros archivos en stage). Después ofrecé el push.
+  Lo que quede sin commitear en `openspec`, `db-scripts` o `docs` es de otros changes o suelto:
+  listalo aparte y no lo toques. Nada sin el ok y nunca nada de `VCSN/`.

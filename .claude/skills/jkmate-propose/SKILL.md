@@ -211,3 +211,9 @@ Al resumen de `openspec-propose` (sin recortarlo) sumale:
 - Compilaciones previstas (proyecto + variante).
 - Convenciones consultadas.
 - Consumidores agregados a `Impact`, destacando los de riesgo ALTO y los del core.
+- **git, solo esta propuesta**: ofrecé commitearla y subirla para que el equipo vea en qué está cada
+  uno y quede respaldada. Rutas: `openspec/changes/<name>/`, `db-scripts/<name>/` y los `.md` de
+  `docs/` de este ticket o change generados en la conversación (validación, exploración), solo las
+  que existen. Mostrá `git status --short -- <rutas>`; con el ok, `git add -A -- <rutas>`,
+  `git commit -m "Proponer <name>" -- <rutas>` y, con otro ok, el push. No incluyas archivos de otros
+  changes ni nada de `VCSN/`. Si dice que no, no insistas: el commit del archive se los lleva igual.
