@@ -59,8 +59,8 @@ Requisitos: git, `gh` autenticado, Node 18+, Delphi 10 (`dcc32`) y el CLI de Cla
    powershell -ExecutionPolicy Bypass -File tools\setup-entorno.ps1 -Modo Inicializar
    ```
    `-SoloVerificar` informa sin tocar nada. Sin `-Modo` (o `-Modo Actualizar`) además hace
-   `git pull --ff-only` del repo y de mcpFirebird y actualiza el plugin: conviene correrlo de vez en
-   cuando.
+   `git pull --ff-only` del repo, baja el último release de mcpFirebird si hay uno nuevo y actualiza
+   el plugin: conviene correrlo de vez en cuando.
 
 Detalle de lo que configura el instalador (por si hay que hacerlo o revisarlo a mano):
 
@@ -73,14 +73,17 @@ Detalle de lo que configura el instalador (por si hay que hacerlo o revisarlo a 
 2. **Iniciales del desarrollador** — prefijan el nombre de cada change (ej. `ap-nombre-del-change`):
    copiar `.env.example` a `.env` y completar `DEV_INITIALS` en minúscula, sin puntos.
 
-3. **MCP de Firebird** — clonar y compilar el fork, fuera de este repo:
+3. **MCP de Firebird** — bajar el compilado del último
+   [release](https://github.com/JKmate-Software/mcpFirebird/releases) del fork, fuera de este repo:
    ```
    cd D:\Desarrollo\_Repos
-   gh repo clone JKmate-Software/mcpFirebird
+   gh release download -R JKmate-Software/mcpFirebird --pattern "*.zip" --dir mcpFirebird-zip
+   Expand-Archive mcpFirebird-zip\*.zip -DestinationPath mcpFirebird
    cd mcpFirebird
-   npm install
-   npm run build
+   npm ci --omit=dev
    ```
+   Quien desarrolla el MCP puede tener en esa carpeta un clon del repo: el instalador lo detecta por
+   `.git` y lo actualiza con `git pull` + `npm install` + `npm run build`.
    - **Registro de bases** (uno por usuario, fuera del repo, compartido por todos tus repos; p. ej.
      `C:\Users\<usuario>\.jkmate\bases-firebird.json`): cada base por alias, con `cliente` igual a
      la clave de `delphi-defines.json` cuando es la copia de un cliente. Modelo:
