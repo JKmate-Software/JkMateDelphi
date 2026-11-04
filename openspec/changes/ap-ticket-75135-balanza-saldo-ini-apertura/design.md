@@ -111,7 +111,7 @@ aplicar (manual, sin tiempos del SP aislado ni comparación por cuenta).
 
 ## Migration Plan
 
-1. Respaldo del DDL actual del SP en `rollback/02-proc-balanza-comprobacion4-rollback.sql` (ya
+1. Respaldo del DDL actual del SP en `rollback/20261103-02-proc-balanza-comprobacion4-rollback.sql` (ya
    extraído; se verifica que siga igual antes de aplicar).
 2. Aplicar en `jardin-paz-col` (con confirmación) `pendientes/01-proc-balanza-comprobacion4-ant.sql`
    (copia del SP actual como `PROC_BALANZA_COMPROBACION4_ANT`) y `pendientes/02-proc-balanza-comprobacion4.sql`
