@@ -19,6 +19,11 @@ PROC_BALANZA_COMPROBACION  ------------->  PROC_BALANCE_COMPROBACION_JK3
                                                      -> hoy en DEBE/HABER  (error)
 ```
 
+En la versión optimizada que se aplica (Decisión 4), si `FECHA_DESDE` es posterior al inicio, antes
+del bloque 1 se cargan los saldos iniciales netos por cuenta en `SEMI_BALANZA_COMPROBACION`
+(`COD_FILTRO = FILTRO_SALDOS`), y el bloque 2 marca en `TABLA_TEMPORAL_FILTRO`
+(`FILTRO = FILTRO_CUENTAS_2`) las cuentas con movimientos en el rango para saltearlas.
+
 `PROC_BALANCE_COMPROBACION_JK3` suma las filas de cada cuenta, así que la fila de apertura del bloque
 3 y la de movimientos del bloque 1 se combinan en una sola fila del reporte. Para los totales y las
 cuentas padre calcula el saldo como `SALDO_INI_DEBE - SALDO_INI_HABER + DEBE - HABER`.
@@ -31,9 +36,11 @@ Verificado en la base `jardin-paz-col` (copia del 05/10/2026): firma y tipos de
 
 **Goals:**
 - Que el bloque 3 de `PROC_BALANZA_COMPROBACION4` haga lo mismo que el de `PROC_BALANZA_COMPROBACIONNIF`.
+- Aprovechar el cambio para llevar el SP a su versión optimizada (Decisión 4).
 
 **Non-Goals:**
-- Reescribir o unificar los SPs de balanza (fiscal y NIF), ni ordenar los bloques 1 y 2.
+- Unificar los SPs de balanza fiscal y NIF, ni optimizar la versión NIF.
+- Limpiar en el SP las filas que deja en `SEMI_BALANZA_COMPROBACION` y `TABLA_TEMPORAL_FILTRO`.
 - Netear la apertura dentro del saldo inicial.
 - Tocar `PROC_BALANCE_COMPROBACION_JK3`, `PROC_BALANZA_COMPROBACION`, `PROC_BALANZA_COMPROBACION2` o el
   reporte Delphi.
@@ -46,16 +53,38 @@ Alternativa descartada: reubicar la apertura en `PROC_BALANCE_COMPROBACION_JK3`,
 filas vienen de la apertura.
 
 **2. Copiar el criterio de la versión NIF, sin netear (decisión del desarrollador).** El bloque 3 hace
-`INTO ..., :SALDO_INI_DEBE, :SALDO_INI_HABER, :SALDO_DEBE, :SALDO_HABER` y `DEBE = 0; HABER = 0;`.
-`SALDO_DEBE`/`SALDO_HABER` siguen siendo el neto de la apertura. Así fiscal y NIF dan lo mismo.
+`INTO ..., :SALDO_INI_DEBE, :SALDO_INI_HABER` con `DEBE = 0; HABER = 0;`, y calcula
+`SALDO_DEBE`/`SALDO_HABER` como el neto de la apertura. Así fiscal y NIF dan lo mismo.
 Alternativa descartada: netear la apertura en el saldo inicial (`CASE WHEN SUM(DEBE) > SUM(HABER)`),
 como el bloque 1 cuando la fecha desde es posterior; daría S Ini de un solo lado, pero distinto de
 NIF. En la práctica, cada cuenta suele tener la apertura de un solo lado.
 
-**3. `CREATE OR ALTER PROCEDURE` con la firma idéntica.** Mismos parámetros, tipos y orden de salida
-(sacados de `RDB$PROCEDURE_PARAMETERS`): ningún consumidor tiene que recompilarse ni cambiar. El
-resto del cuerpo se copia tal cual; solo cambia el bloque 3, más un comentario de encabezado con la
-fecha y el ticket.
+**3. `CREATE OR ALTER PROCEDURE` con la firma de la versión optimizada (decisión del desarrollador).**
+Mismos parámetros en el mismo orden y mismos campos de salida, pero el último parámetro queda
+`INCLUIR_AJUSTE SMALLINT` (hoy `INCLUIRAJUSTE INTEGER`). Los consumidores lo pasan por posición con
+valores 0/1, así que no cambian; después del ALTER se verifica que sigan válidos
+(`RDB$VALID_BLR = 1`) y, si alguno quedara inválido, se recompila con su propio `CREATE OR ALTER` sin
+cambios. Alternativa descartada: conservar `INCLUIRAJUSTE INTEGER` (no alteraba la firma, pero se
+prefirió aplicar la versión optimizada tal cual).
+
+**4. Usar como fuente la versión optimizada del SP (decisión del desarrollador).** Ya trae el bloque 3
+corregido (igual que NIF) y reemplaza los `SELECT` por cuenta del saldo inicial y el recorrido de
+`CUENTAS` con `EXISTS` correlacionados por una carga única en `SEMI_BALANZA_COMPROBACION` y una marca
+en `TABLA_TEMPORAL_FILTRO`. Se aplica tal cual, más el comentario de encabezado con la fecha y el
+ticket. Alternativa descartada: corregir solo el bloque 3 del SP actual (cambio mínimo, sin la mejora
+de rendimiento).
+
+**5. No borrar las filas auxiliares en el SP.** Las filas que el SP deja en `SEMI_BALANZA_COMPROBACION`
+(`FILTRO_SALDOS`) y `TABLA_TEMPORAL_FILTRO` (`FILTRO_CUENTAS_2`) las limpia el mantenimiento diario
+nocturno de las tablas `SEMI_`. Los códigos salen de `GEN_TABLA_FILTRO`, el mismo generador de los
+filtros de cuentas, así que no chocan con el `FILTRO_CUENTA` de otra emisión.
+
+**6. Comparar contra una copia del SP anterior en la base del change (decisión del desarrollador).**
+Antes de reemplazarlo, el SP actual se copia como `PROC_BALANZA_COMPROBACION4_ANT` (mismo cuerpo que
+el respaldo de `rollback/`) para medir tiempos y comparar resultados cuenta por cuenta contra la
+versión optimizada sobre los mismos datos. La copia vive solo en `jardin-paz-col`, no va a clientes y
+se borra al archivar. Alternativa descartada: comparar contra emisiones del reporte tomadas antes de
+aplicar (manual, sin tiempos del SP aislado ni comparación por cuenta).
 
 ## Risks / Trade-offs
 
@@ -67,13 +96,30 @@ fecha y el ticket.
   Avisar a los clientes que comparen contra listados viejos.
 - [Una cuenta con apertura de los dos lados muestra S Ini D y S Ini H a la vez] -> se acepta, igual
   que en NIF (Decisión 2).
+- [La reescritura cambia también los bloques 1 y 2] -> para un rango que empieza después del inicio
+  del ejercicio el resultado tiene que ser idéntico al actual, cuenta por cuenta: se compara contra
+  la copia `PROC_BALANZA_COMPROBACION4_ANT` en la base del change (Decisión 6, task 1.4).
+- [Sin filtro de empresa entran los asientos con `COD_EMPRESA` NULL, que antes quedaban afuera] -> en
+  `jardin-paz-col` no hay; antes de llevarlo a otro cliente, contar
+  `ASIENTOS WHERE COD_EMPRESA IS NULL` y, si hay, revisarlo con el desarrollador.
+- [`INCLUIR_AJUSTE` en NULL no devuelve nada] -> ningún consumidor actual lo pasa en NULL; un
+  consumidor nuevo tiene que pasar 0 o 1.
+- [Un dependiente queda inválido por el cambio de tipo del parámetro] -> se verifica
+  `RDB$VALID_BLR` de los tres consumidores después del ALTER (Decisión 3).
 - [El respaldo por `describe-procedure` no es byte-exacto] -> extraerlo con `isql -x` (está instalado
   Firebird 3.0 en `C:\Program Files\Firebird\Firebird_3_0\isql.exe`).
 
 ## Migration Plan
 
-1. Respaldar el DDL actual del SP en `rollback/01-proc-balanza-comprobacion4-rollback.sql`.
-2. Aplicar `pendientes/01-proc-balanza-comprobacion4.sql` en `jardin-paz-col` (con confirmación).
-3. Verificar los escenarios de la spec con consultas y desde el reporte.
-4. Llevarlo a los clientes con el actualizador (todos, porque el SP es común). Volver atrás = correr
-   el script de `rollback/`.
+1. Respaldo del DDL actual del SP en `rollback/02-proc-balanza-comprobacion4-rollback.sql` (ya
+   extraído; se verifica que siga igual antes de aplicar).
+2. Aplicar en `jardin-paz-col` (con confirmación) `pendientes/01-proc-balanza-comprobacion4-ant.sql`
+   (copia del SP actual como `PROC_BALANZA_COMPROBACION4_ANT`) y `pendientes/02-proc-balanza-comprobacion4.sql`
+   (versión optimizada), y verificar que los consumidores siguen válidos.
+3. Comparar resultados y tiempos de los dos SPs con `datos-prueba/comparar-sp-anterior-vs-optimizado.sql`
+   (con confirmación, porque escribe en tablas auxiliares).
+4. Verificar los escenarios de la spec con consultas y desde el reporte.
+5. Al archivar, borrar `PROC_BALANZA_COMPROBACION4_ANT` (`pendientes/03-drop-...`, creado en ese
+   momento).
+6. Llevar a los clientes con el actualizador solo `02-proc-balanza-comprobacion4` (todos, porque el SP
+   es común). Volver atrás = correr el script de `rollback/`.

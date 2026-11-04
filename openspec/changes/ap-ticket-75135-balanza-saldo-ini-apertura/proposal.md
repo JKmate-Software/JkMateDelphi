@@ -23,10 +23,24 @@ cliente. S Ini D/H vacíos.
 
 ## What Changes
 
-- `PROC_BALANZA_COMPROBACION4`: en el bloque de apertura (`FECHA_DESDE = FECHA_INICIO_EJERCICIO`), el
-  asiento de apertura pasa a `SALDO_INI_DEBE`/`SALDO_INI_HABER` (sumas brutas de debe y haber, sin
-  netear, igual que la versión NIF) y `DEBE`/`HABER` quedan en 0. `SALDO_DEBE`/`SALDO_HABER` no
-  cambian. Misma firma, mismos campos de salida.
+- `PROC_BALANZA_COMPROBACION4` se reemplaza por su **versión optimizada** (hecha antes por
+  rendimiento, aportada por el desarrollador), que ya trae la corrección: en el bloque de apertura
+  (`FECHA_DESDE = FECHA_INICIO_EJERCICIO`) el asiento de apertura va a `SALDO_INI_DEBE`/`SALDO_INI_HABER`
+  (sumas brutas de debe y haber, sin netear, igual que la versión NIF) y `DEBE`/`HABER` quedan en 0.
+  `SALDO_DEBE`/`SALDO_HABER` no cambian.
+- La versión optimizada calcula los saldos iniciales una sola vez (en `SEMI_BALANZA_COMPROBACION`) en
+  vez de un `SELECT` por cuenta, y arma las cuentas sin movimientos en el rango con
+  `TABLA_TEMPORAL_FILTRO` en vez de recorrer `CUENTAS` con `EXISTS` correlacionados. No las borra: las
+  limpia el mantenimiento diario nocturno de las tablas `SEMI_`.
+- Firma: mismos parámetros en el mismo orden y mismos campos de salida, pero el último parámetro pasa
+  de `INCLUIRAJUSTE INTEGER` a `INCLUIR_AJUSTE SMALLINT`. Los consumidores lo pasan por posición.
+- Cambios de comportamiento colaterales, aceptados:
+  - Sin filtro de empresa (`COD_EMPRESA` NULL) entran también los asientos sin `COD_EMPRESA`; antes
+    quedaban afuera siempre. En `jardin-paz-col` no hay asientos así.
+  - `INCLUIR_AJUSTE` en NULL no trae ningún asiento (antes traía todos). Ningún consumidor lo pasa
+    en NULL: `PROC_BALANCE_COMPROBACION_JK3` hace `COALESCE(..., 0)` y `PROC_BALANZA_COMPROBACION2`
+    pasa `0`.
+  - Las filas salen sin `ORDER BY`; los dos consumidores reordenan por `CODIGO_JERARQUICO`.
 - No hay cambios en código Delphi.
 
 ## Capabilities
@@ -48,11 +62,14 @@ el core.
 **Variante:** todos los clientes (el SP es común). El título "INVENTARIO Y BALANCES" es solo de
 `{$IFDEF PRJ_COL_JDPAZ}`, pero el comportamiento corregido aplica a todos.
 
-**Objetos de BD modificados:** `PROC_BALANZA_COMPROBACION4` (solo lógica interna, misma firma).
+**Objetos de BD modificados:** `PROC_BALANZA_COMPROBACION4` (reescritura del cuerpo; último parámetro
+renombrado y de `INTEGER` a `SMALLINT`, misma posición). Pasa a escribir en `SEMI_BALANZA_COMPROBACION`
+y `TABLA_TEMPORAL_FILTRO` con códigos de `GEN_TABLA_FILTRO`.
 
-**Consumidores** (cambio de lógica interna con misma firma: riesgo MEDIO; en todos el saldo final no
-cambia, solo pasa el importe de la apertura de Debe/Haber a S Ini cuando la fecha desde es el inicio
-del ejercicio):
+**Consumidores** (reescritura con firma compatible por posición: riesgo MEDIO; hay que verificar que
+sigan válidos después del ALTER. En todos el saldo final no cambia, solo pasa el importe de la apertura
+de Debe/Haber a S Ini cuando la fecha desde es el inicio del ejercicio; para rangos que empiezan
+después, el resultado debe ser idéntico al actual):
 
 - `PROC_BALANCE_COMPROBACION_JK3` (SP, riesgo MEDIO): consume `PROC_BALANZA_COMPROBACION4`; sus totales
   `TOTAL_SALDO_*` (= saldo ini + debe - haber) no cambian.

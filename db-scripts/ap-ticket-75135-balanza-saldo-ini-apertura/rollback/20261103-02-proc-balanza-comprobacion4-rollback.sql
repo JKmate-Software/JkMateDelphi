@@ -1,37 +1,31 @@
--- Change: ap-ticket-75135-balanza-saldo-ini-apertura | Task: 1.2
--- Objetivo: con FECHA_DESDE = inicio del ejercicio, cargar el asiento de apertura en SALDO_INI_DEBE /
---           SALDO_INI_HABER (sin netear, igual que PROC_BALANZA_COMPROBACIONNIF) y no en DEBE / HABER.
---           Solo cambia el ultimo bloque (apertura); firma y resto del cuerpo identicos al original.
--- Inverso: ver rollback/01-proc-balanza-comprobacion4-rollback.sql
+-- Change: ap-ticket-75135-balanza-saldo-ini-apertura | Task: 1.1
+-- Objetivo: respaldo de PROC_BALANZA_COMPROBACION4 antes de la version optimizada (02-proc-balanza-comprobacion4.sql).
+--           Extraido con isql -x -ch ISO8859_1 de jardin-paz-col (copia del 05/10/2026), el 2026-11-03.
+--           Restaura tambien la firma original (INCLUIRAJUSTE INTEGER).
+-- Inverso: pendientes/02-proc-balanza-comprobacion4.sql
 
 SET TERM ^ ;
 
-CREATE OR ALTER PROCEDURE PROC_BALANZA_COMPROBACION4 (
-    FECHA_DESDE DATE,
-    FECHA_HASTA DATE,
-    COD_DATO_EJERCICIO INTEGER,
-    FILTRO_CUENTA INTEGER,
-    COD_EMPRESA INTEGER,
-    INCLUIRAJUSTE INTEGER)
-RETURNS (
-    COD_CUENTA INTEGER,
-    CODIGO NUMERIC(18,0),
-    CODIGO_JERARQUICO VARCHAR(100),
-    DESCRIPCION VARCHAR(100),
-    DEBE NUMERIC(12,3),
-    HABER NUMERIC(12,3),
-    SALDO_DEBE NUMERIC(12,3),
-    SALDO_HABER NUMERIC(12,3),
-    SALDO_INI_DEBE NUMERIC(12,3),
-    SALDO_INI_HABER NUMERIC(12,3))
-AS
-  DECLARE VARIABLE FECHA_INICIO_EJERCICIO DATE;
+CREATE OR ALTER PROCEDURE PROC_BALANZA_COMPROBACION4 (FECHA_DESDE DATE,
+FECHA_HASTA DATE,
+COD_DATO_EJERCICIO INTEGER,
+FILTRO_CUENTA INTEGER,
+COD_EMPRESA INTEGER,
+INCLUIRAJUSTE INTEGER)
+RETURNS (COD_CUENTA INTEGER,
+CODIGO NUMERIC(18, 0),
+CODIGO_JERARQUICO VARCHAR(100) CHARACTER SET ISO8859_1,
+DESCRIPCION VARCHAR(100) CHARACTER SET ISO8859_1,
+DEBE NUMERIC(12, 3),
+HABER NUMERIC(12, 3),
+SALDO_DEBE NUMERIC(12, 3),
+SALDO_HABER NUMERIC(12, 3),
+SALDO_INI_DEBE NUMERIC(12, 3),
+SALDO_INI_HABER NUMERIC(12, 3))
+AS 
+DECLARE VARIABLE FECHA_INICIO_EJERCICIO DATE;
   DECLARE VARIABLE RESTA NUMERIC(12,3);
 BEGIN
-  /* Nombre: PROC_BALANZA_COMPROBACION4
-     Descripcion: balanza de comprobacion fiscal por cuenta (saldo inicial, movimientos y saldo).
-     Ultima modificacion: 2026-11 - ticket 75135: con FECHA_DESDE = inicio del ejercicio, el asiento
-     de apertura va a SALDO_INI_DEBE / SALDO_INI_HABER y DEBE = HABER = 0 (como la version NIF). */
 
 --  IF (:COD_EMPRESA IS NULL  ) THEN
 --  BEGIN
@@ -212,10 +206,9 @@ BEGIN
 
   IF (:FECHA_DESDE = :FECHA_INICIO_EJERCICIO ) THEN
   BEGIN
-    -- Apertura del ejercicio: va al saldo inicial (debe y haber sin netear), no a los movimientos.
     FOR
     SELECT C.COD_CUENTA,  C.CODIGO, C.CODIGO_JERARQUICO, C.DESCRIPCION
-    , SUM(DA.DEBE) AS SALDO_INI_DEBE, SUM(DA.HABER) AS SALDO_INI_HABER,
+    , SUM(DA.DEBE) AS DEBE, SUM(DA.HABER) AS HABER,
     CASE WHEN SUM(DA.DEBE) > SUM(DA.HABER) THEN SUM(DA.DEBE) - SUM(DA.HABER) ELSE 0 END AS SALDO_DEBE,
     CASE WHEN SUM(DA.HABER) > SUM(DA.DEBE) THEN SUM(DA.HABER) - SUM(DA.DEBE) ELSE 0 END AS SALDO_HABER
     FROM DET_ASIENTOS Da
@@ -232,16 +225,16 @@ BEGIN
     GROUP BY C.CODIGO, C.DESCRIPCION, C.CODIGO_JERARQUICO, C.COD_CUENTA
     ORDER BY CODIGO_JERARQUICO
     INTO :COD_CUENTA , :CODIGO, :CODIGO_JERARQUICO, :DESCRIPCION
-         , :SALDO_INI_DEBE, :SALDO_INI_HABER, :SALDO_DEBE, :SALDO_HABER
+         , :DEBE, :HABER, :SALDO_DEBE, :SALDO_HABER
   DO
   BEGIN
-    DEBE= 0;
-    HABER= 0;
+    SALDO_INI_DEBE= 0;
+    SALDO_INI_HABER= 0;
 
     SUSPEND;
 
   END
     END
-END^
+END ^
 
 SET TERM ; ^
