@@ -65,12 +65,20 @@ No implementes nada ni crees un change.
 
 ## 4. Redactar
 
-Seguí al pie de la letra `docs/cotizaciones/plantilla.md`. El destinatario es el cliente:
+Seguí al pie de la letra `docs/cotizaciones/plantilla.md`. El destinatario es el cliente y el
+documento va como **anexo de un comprobante** que ya trae fecha, referencia (ticket/pedido) y datos
+del cliente:
 
+- **Máximo 3000 caracteres** en total, contando título, tabla y markdown. Antes de guardar, medilo
+  (ej. `(Get-Content <archivo> -Raw -Encoding utf8).Length`); si se pasa, condensá redacción, juntá
+  ítems chicos o recortá supuestos obvios, sin perder ítems ni horas.
+- Sin encabezado de fecha/referencia, sin cita del pedido recibido y sin saludo ni cierre final: el
+  documento termina en "Supuestos de la estimación".
 - Cero jerga técnica (ni nombres de unidades, clases, controles, tablas, SPs, eventos ni tools): todo
   en términos de lo que el usuario hace en pantalla y con el nombre del menú que él ve.
 - **"Lo que entendimos"**: el pedido reformulado y cómo funciona hoy, según lo que constataste en el
-  código. Si hay una discrepancia con lo documentado, contásela al desarrollador antes de escribir.
+  código, en un párrafo breve. Si hay una discrepancia con lo documentado, contásela al desarrollador
+  antes de escribir.
 - **"Qué vamos a hacer"**: ítems numerados; la misma numeración se usa en la tabla de horas.
 - **"Fuera de alcance"**: expectativas razonables que el pedido no cubre (ej. otros formularios que
   usan el mismo dato, migración de datos históricos, reportes nuevos, otras sucursales o empresas).
@@ -83,6 +91,7 @@ Seguí al pie de la letra `docs/cotizaciones/plantilla.md`. El destinatario es e
 ## 5. Guardar y cerrar
 
 Guardala como `docs/cotizaciones/<nombre>.md` según la convención del `README.md` de la carpeta.
-Indicá dónde quedó y el total de horas. Si hay ticket, ofrecé sin forzar dejar la cotización como
-comentario según "Acciones sobre tareas y tickets" de `_shared/tickets-y-tareas.md`. Cuando el cliente
-la apruebe, el paso siguiente es `jkmate-propose`; no lo arranques en esta misma pasada.
+Indicá dónde quedó, el total de horas y la cantidad de caracteres. Si hay ticket, ofrecé sin forzar
+dejar la cotización como comentario según "Acciones sobre tareas y tickets" de
+`_shared/tickets-y-tareas.md`. Cuando el cliente la apruebe, el paso siguiente es `jkmate-propose`;
+no lo arranques en esta misma pasada.

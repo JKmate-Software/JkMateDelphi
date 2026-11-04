@@ -1,11 +1,5 @@
 # Cotización de desarrollo — <Título breve del pedido>
 
-**Fecha:** <AAAA-MM-DD> | **Referencia:** <Ticket #... / pedido del ...>
-
-## Pedido recibido
-
-> <Cita textual del pedido del cliente, tal como llegó (ticket, mensaje, etc.).>
-
 ## Lo que entendimos
 
 <Descripción en lenguaje llano de qué necesita el cliente y para qué, y de cómo funciona hoy la parte
@@ -41,7 +35,3 @@ necesitara, se cotiza aparte.>
 <Condiciones sobre las que se calcularon las horas. Si alguna no se cumple, la estimación se revisa.>
 
 - <Supuesto 1>
-
----
-
-Quedamos a disposición para cualquier consulta. Con su conformidad, programamos el desarrollo.
