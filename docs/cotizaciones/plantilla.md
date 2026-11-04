@@ -23,12 +23,10 @@ necesitara, se cotiza aparte.>
 
 ## Estimación de horas
 
-| # | Trabajo | Horas |
-|---|---|---|
-| 1 | <Cambio 1> | <h> |
-| 2 | <Cambio 2> | <h> |
-| — | Pruebas y puesta en producción | <h> |
-| | **Total estimado** | **<h>** |
+1. <Cambio 1>: <h>
+2. <Cambio 2>: <h a h>
+-. Pruebas y puesta en producción: <h>
+**Total estimado**: <h a h>
 
 ## Supuestos de la estimación
 

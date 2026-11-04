@@ -69,21 +69,26 @@ Seguí al pie de la letra `docs/cotizaciones/plantilla.md`. El destinatario es e
 documento va como **anexo de un comprobante** que ya trae fecha, referencia (ticket/pedido) y datos
 del cliente:
 
-- **Máximo 3000 caracteres** en total, contando título, tabla y markdown. Antes de guardar, medilo
+- **Máximo 3000 caracteres** en total, contando título y marcas de formato. Antes de guardar, medilo
   (ej. `(Get-Content <archivo> -Raw -Encoding utf8).Length`); si se pasa, condensá redacción, juntá
   ítems chicos o recortá supuestos obvios, sin perder ítems ni horas.
 - Sin encabezado de fecha/referencia, sin cita del pedido recibido y sin saludo ni cierre final: el
   documento termina en "Supuestos de la estimación".
+- Se imprime como **texto plano** y además se ve con formato markdown en el portal de tickets: usá
+  solo markdown que se lea bien en los dos (`##` para títulos, `**` para negritas, listas). Nada de
+  tablas: las horas van en lista, como en la plantilla.
 - Cero jerga técnica (ni nombres de unidades, clases, controles, tablas, SPs, eventos ni tools): todo
   en términos de lo que el usuario hace en pantalla y con el nombre del menú que él ve.
 - **"Lo que entendimos"**: el pedido reformulado y cómo funciona hoy, según lo que constataste en el
   código, en un párrafo breve. Si hay una discrepancia con lo documentado, contásela al desarrollador
   antes de escribir.
-- **"Qué vamos a hacer"**: ítems numerados; la misma numeración se usa en la tabla de horas.
+- **"Qué vamos a hacer"**: ítems numerados; la misma numeración se usa en la estimación de horas.
 - **"Fuera de alcance"**: expectativas razonables que el pedido no cubre (ej. otros formularios que
   usan el mismo dato, migración de datos históricos, reportes nuevos, otras sucursales o empresas).
-- **"Estimación de horas"**: una fila por ítem con las horas confirmadas, más pruebas y puesta en
-  producción, y el total. Si hay rangos, el total también es un rango.
+- **"Estimación de horas"**: lista con una línea por ítem (`1. <Trabajo>: <horas>`) con las horas
+  confirmadas; los trabajos sin número de ítem (revisión, pruebas, puesta en producción) van con
+  `-.`, y al final `**Total estimado**: <horas>`. Los rangos se escriben "4 a 5"; si hay rangos, el
+  total también es un rango.
 - **"Supuestos de la estimación"**: las condiciones de las que dependen las horas, incluidos los
   puntos que el cliente no confirmó y la versión del sistema que tiene instalada.
 - No incluyas precios, valor hora ni condiciones comerciales salvo que el desarrollador los indique.
