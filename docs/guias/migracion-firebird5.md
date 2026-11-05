@@ -150,6 +150,9 @@ Propuesta: un `TFDPhysFBDriverLink` global en `initialization`, con
 - Orden por defecto: `TIBTable` devolvía por PK; el `SELECT` generado no tiene `ORDER BY`. Verificar
   pantallas que dependan del orden.
 - Tablas sin PK: `TIBTable` editaba con `RDB$DB_KEY`; ahora no se puede modificar ni borrar.
+  - Tablas con `SetSql*Autom` (verificado en `medellin-fb5` el 2026-11-04): todas tienen PK salvo
+    `SEMI_ALTA_MASIVO_SS` (`FichaImportacionDatosAltaMasivaSS`), que solo usa `SetSqlInsertAutom`
+    y no necesita clave. Sin impacto mientras no se le agregue Update/Delete automático.
 
 ### P4: `fb5-filtros` (requiere D4)
 

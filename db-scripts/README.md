@@ -107,10 +107,9 @@ variante `{$IFDEF}` del change).
 
 Obligatorio solo ante un cambio destructivo sobre algo existente:
 
-- `ALTER`/`DROP`/`CREATE OR ALTER` de un objeto existente -> su DDL actual. Preferí
-  `isql -ch ISO8859_1 -x` (byte-exacto); si no está disponible, `describe-procedure` o
-  `RDB$PROCEDURE_SOURCE` con el server `firebird`, avisando en el
-  encabezado que no es byte-exacto.
+- `ALTER`/`DROP`/`CREATE OR ALTER` de un objeto existente -> su DDL actual, extraído con el server
+  `firebird` (`describe-procedure` / `describe-trigger` / `describe-table`, o `execute-query` sobre
+  `RDB$PROCEDURE_SOURCE` / `RDB$TRIGGER_SOURCE` para el cuerpo textual).
 - `UPDATE`/`DELETE` -> el `UPDATE` inverso o un respaldo de las filas afectadas.
 
 Un `CREATE` nuevo o un `INSERT` de catálogo no llevan archivo aparte: el `DROP`/`DELETE` inverso va

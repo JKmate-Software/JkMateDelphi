@@ -6,12 +6,12 @@
 .DESCRIPTION
   Automatiza el "Setup inicial" del README:
     - requisitos (git, gh, node, CLI claude) y los tests del hook de encoding
-    - git pull --ff-only del repo y actualizacion de mcpFirebird (modo Actualizar)
+    - git pull --ff-only del repo (modo Actualizar)
     - fuentes del ERP en <repo>\VCSN (carpeta real, no junction) y N: apuntando ahi
-    - fork mcpFirebird: compilado del ultimo GitHub Release + npm ci --omit=dev (o, si la carpeta
-      es un clon con .git, npm install + npm run build), version minima
-    - .env (DEV_INITIALS), registro de bases, .mcp.json (server firebird), .firebird-activa y
-      enabledMcpjsonServers en .claude\settings.local.json
+    - fork mcpFirebird, en cualquier modo: compilado del ultimo GitHub Release + npm ci --omit=dev
+      (o, si la carpeta es un clon con .git, git pull + npm install + npm run build), version minima
+    - .env (DEV_INITIALS), registro de bases + hardlink en .config-local\, .mcp.json (server
+      firebird), .firebird-activa y enabledMcpjsonServers en .claude\settings.local.json
     - delphi-build.json (dcc32, .dpr de cada proyecto, cliente) y las unidades del Library Path del IDE
     - variables de usuario con passwords (se piden ocultas, nunca se escriben en archivos)
     - plugin convenciones-jkmate
@@ -22,8 +22,8 @@
 
   Modos:
     Inicializar  crea lo que falta.
-    Actualizar   ademas trae commits nuevos del repo, el ultimo release de mcpFirebird (o sus commits
-                 nuevos, si es un clon) y actualiza marketplace/plugin.
+    Actualizar   ademas trae commits nuevos del repo y actualiza marketplace/plugin.
+    mcpFirebird se pone al dia con su ultimo release (o sus commits nuevos, si es un clon) en los dos.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File D:\Desarrollo\Delphi\tools\setup-entorno.ps1 -Modo Inicializar
@@ -436,38 +436,36 @@ $pkgFork = Join-Path $McpFirebirdPath 'package.json'
 if (-not (Test-Path -LiteralPath (Join-Path $McpFirebirdPath '.git'))) {
     # Compilado del ultimo GitHub Release (zip con dist/ y package.json): sin fuente ni build local.
     # Quien desarrolla el MCP clona el repo a mano en esta carpeta y cae en la rama de abajo.
-    # Si falta se instala en cualquier modo; la busqueda de una version nueva, solo en Actualizar.
+    # El ultimo release se consulta en cualquier modo: el MCP se mantiene al dia aunque se corra Inicializar.
     $vLocal = if (Test-Path -LiteralPath $pkgFork) { [version](Leer-Json $pkgFork).version } else { $null }
-    if (-not $vLocal -or $Modo -eq 'Actualizar') {
-        $ultimo = Probar-Nativo gh @('release', 'view', '-R', $McpFirebirdRepo, '--json', 'tagName', '--jq', '.tagName')
-        if ($ultimo.Codigo -ne 0 -or -not $ultimo.Salida) {
-            Aviso "mcpFirebird: no se pudo consultar el ultimo release de $McpFirebirdRepo ($($ultimo.Salida))."
-        } else {
-            $tag = $ultimo.Salida
-            $vUltimo = [version]$tag.TrimStart('v')
-            if (-not $vLocal -or $vLocal -lt $vUltimo) {
-                $desc = if ($vLocal) { "Actualizar mcpFirebird $vLocal -> $vUltimo" } else { "Instalar mcpFirebird $vUltimo" }
-                $instalado = Aplicar "$desc desde el release $tag en $McpFirebirdPath (+ npm ci --omit=dev)" {
-                    $tmp = Join-Path ([IO.Path]::GetTempPath()) "mcpFirebird-$([guid]::NewGuid().ToString('N'))"
-                    try {
-                        Invocar-Nativo gh @('release', 'download', $tag, '-R', $McpFirebirdRepo, '--pattern', '*.zip', '--dir', $tmp)
-                        $zip = Get-ChildItem -LiteralPath $tmp -Filter '*.zip' | Select-Object -First 1
-                        Expand-Archive -LiteralPath $zip.FullName -DestinationPath (Join-Path $tmp 'zip')
-                        # dist\ se reemplaza entero: no quedan archivos que la version nueva ya no trae.
-                        $dist = Join-Path $McpFirebirdPath 'dist'
-                        if (Test-Path -LiteralPath $dist) { Remove-Item -LiteralPath $dist -Recurse -Force }
-                        New-Item -ItemType Directory -Force -Path $McpFirebirdPath | Out-Null
-                        Copy-Item -Path (Join-Path $tmp 'zip\*') -Destination $McpFirebirdPath -Recurse -Force
-                        Push-Location $McpFirebirdPath
-                        try { Invocar-Nativo 'npm.cmd' @('ci', '--omit=dev') } finally { Pop-Location }
-                    } finally {
-                        Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
-                    }
+    $ultimo = Probar-Nativo gh @('release', 'view', '-R', $McpFirebirdRepo, '--json', 'tagName', '--jq', '.tagName')
+    if ($ultimo.Codigo -ne 0 -or -not $ultimo.Salida) {
+        Aviso "mcpFirebird: no se pudo consultar el ultimo release de $McpFirebirdRepo ($($ultimo.Salida))."
+    } else {
+        $tag = $ultimo.Salida
+        $vUltimo = [version]$tag.TrimStart('v')
+        if (-not $vLocal -or $vLocal -lt $vUltimo) {
+            $desc = if ($vLocal) { "Actualizar mcpFirebird $vLocal -> $vUltimo" } else { "Instalar mcpFirebird $vUltimo" }
+            $instalado = Aplicar "$desc desde el release $tag en $McpFirebirdPath (+ npm ci --omit=dev)" {
+                $tmp = Join-Path ([IO.Path]::GetTempPath()) "mcpFirebird-$([guid]::NewGuid().ToString('N'))"
+                try {
+                    Invocar-Nativo gh @('release', 'download', $tag, '-R', $McpFirebirdRepo, '--pattern', '*.zip', '--dir', $tmp)
+                    $zip = Get-ChildItem -LiteralPath $tmp -Filter '*.zip' | Select-Object -First 1
+                    Expand-Archive -LiteralPath $zip.FullName -DestinationPath (Join-Path $tmp 'zip')
+                    # dist\ se reemplaza entero: no quedan archivos que la version nueva ya no trae.
+                    $dist = Join-Path $McpFirebirdPath 'dist'
+                    if (Test-Path -LiteralPath $dist) { Remove-Item -LiteralPath $dist -Recurse -Force }
+                    New-Item -ItemType Directory -Force -Path $McpFirebirdPath | Out-Null
+                    Copy-Item -Path (Join-Path $tmp 'zip\*') -Destination $McpFirebirdPath -Recurse -Force
+                    Push-Location $McpFirebirdPath
+                    try { Invocar-Nativo 'npm.cmd' @('ci', '--omit=dev') } finally { Pop-Location }
+                } finally {
+                    Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
                 }
-                if ($instalado) { $script:ReiniciarSesion = $true; $sinDeps = $false }
-            } else {
-                Ok "mcpFirebird al dia con el ultimo release ($tag)"
             }
+            if ($instalado) { $script:ReiniciarSesion = $true; $sinDeps = $false }
+        } else {
+            Ok "mcpFirebird al dia con el ultimo release ($tag)"
         }
     }
     if ($vLocal -and $sinDeps) {
@@ -477,9 +475,8 @@ if (-not (Test-Path -LiteralPath (Join-Path $McpFirebirdPath '.git'))) {
             }) { $script:ReiniciarSesion = $true }
     }
 } else {
-    # Clon con fuente: se actualiza (modo Actualizar) y compila localmente.
-    $traido = $false
-    if ($Modo -eq 'Actualizar') { $traido = Sincronizar-Clon $McpFirebirdPath 'mcpFirebird' }
+    # Clon con fuente: se actualiza (en cualquier modo) y compila localmente.
+    $traido = Sincronizar-Clon $McpFirebirdPath 'mcpFirebird'
     $sinBuild = -not (Test-Path -LiteralPath $cli) -or $sinDeps
     if ($traido -or $sinBuild) {
         $compilado = Aplicar "Compilar mcpFirebird (npm install + npm run build en $McpFirebirdPath)" {
@@ -599,6 +596,34 @@ if (-not (Test-Path -LiteralPath $RegistroBases)) {
         }
     } catch {
         Falla "$RegistroBases no es JSON valido: $($_.Exception.Message)"
+    }
+}
+
+# Hardlink en .config-local\ para ver y editar el registro desde el explorador del repo, sin moverlo
+# del perfil (el hardlink no pide administrador; tiene que estar en el mismo disco). .mcp.json sigue
+# apuntando al original: si un editor guarda borrando y recreando el archivo, el link se corta.
+$link = Join-Path $RepoPath '.config-local\bases-firebird.json'
+if (Test-Path -LiteralPath $RegistroBases) {
+    if ((Split-Path -Qualifier $link) -ine (Split-Path -Qualifier $RegistroBases)) {
+        Ok "El registro esta en otro disco que el repo: no se puede hacer hardlink en .config-local\ (opcional)."
+    } elseif (-not (Test-Path -LiteralPath $link)) {
+        Aplicar "Crear hardlink $link -> $RegistroBases" {
+            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $link) | Out-Null
+            New-Item -ItemType HardLink -Path $link -Target $RegistroBases | Out-Null
+        } | Out-Null
+    } else {
+        $nombres = (Probar-Nativo fsutil @('hardlink', 'list', $link)).Salida -split "`r?`n"
+        $sinUnidad = $RegistroBases.Substring(2)
+        if ($nombres -icontains $sinUnidad) {
+            Ok 'Hardlink en .config-local\ vigente'
+        } elseif ((Get-FileHash -LiteralPath $link).Hash -eq (Get-FileHash -LiteralPath $RegistroBases).Hash) {
+            Aplicar "El hardlink $link se corto (copia identica): reemplazarlo por un hardlink nuevo" {
+                Remove-Item -LiteralPath $link -Force
+                New-Item -ItemType HardLink -Path $link -Target $RegistroBases | Out-Null
+            } | Out-Null
+        } else {
+            Aviso "$link ya no es hardlink de $RegistroBases y su contenido difiere. Vale el de --bases ($RegistroBases): pasa lo que falte, borra $link y volve a correr el script."
+        }
     }
 }
 

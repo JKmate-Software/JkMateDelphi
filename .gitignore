@@ -6,8 +6,11 @@
 .env
 .mcp.json
 delphi-build.json
+delphi-build-fb5.json
 .firebird-activa
 .claude/settings.local.json
+# Hardlink del registro de bases (vive en el perfil del usuario; lo crea setup-entorno.ps1)
+.config-local/
 
 # Insumos temporales del change en curso (excels, capturas, PDFs)
 /workspace/*

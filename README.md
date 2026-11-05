@@ -58,9 +58,9 @@ Requisitos: git, `gh` autenticado, Node 18+, Delphi 10 (`dcc32`) y el CLI de Cla
    ```
    powershell -ExecutionPolicy Bypass -File tools\setup-entorno.ps1 -Modo Inicializar
    ```
-   `-SoloVerificar` informa sin tocar nada. Sin `-Modo` (o `-Modo Actualizar`) además hace
-   `git pull --ff-only` del repo, baja el último release de mcpFirebird si hay uno nuevo y actualiza
-   el plugin: conviene correrlo de vez en cuando.
+   `-SoloVerificar` informa sin tocar nada. En cualquier modo baja el último release de mcpFirebird
+   si hay uno nuevo. Sin `-Modo` (o `-Modo Actualizar`) además hace `git pull --ff-only` del repo y
+   actualiza el plugin: conviene correrlo de vez en cuando.
 
 Detalle de lo que configura el instalador (por si hay que hacerlo o revisarlo a mano):
 
@@ -89,6 +89,14 @@ Detalle de lo que configura el instalador (por si hay que hacerlo o revisarlo a 
      la clave de `delphi-defines.json` cuando es la copia de un cliente. Modelo:
      `examples/bases-firebird.example.json` del repo mcpFirebird. Nunca lleva passwords: van en la
      variable de entorno de usuario `FIREBIRD_PASSWORD` (o la que diga `passwordEnv` de cada base).
+     Para tenerlo a mano en el explorador sin moverlo del perfil, el instalador crea un hardlink
+     (mismo disco, no pide administrador) en `.config-local\bases-firebird.json` (gitignorado):
+     ```powershell
+     New-Item -ItemType Directory .config-local
+     New-Item -ItemType HardLink -Path .config-local\bases-firebird.json -Target "<ruta del registro>"
+     ```
+     `.mcp.json` sigue apuntando al original. Si un editor guarda borrando y recreando el archivo, el
+     link se corta sin aviso y quedan dos copias: vale la del `--bases`.
    - Copiar `.mcp.json.example` a `.mcp.json` y ajustar la ruta del registro. El server se llama
      `firebird` (los skills lo buscan así). `ALLOW_RAW_SQL=true` deja que el agente aplique los
      scripts confirmados; sin esa línea, los corrés a mano. No registres bases de producción.
