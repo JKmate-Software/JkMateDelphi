@@ -119,7 +119,10 @@ Detalle de uso en `.claude/skills/_shared/firebird-mcp.md`.
   impacto); para SPs e índices de una base, preferir `firebird`.
 - **`tickets-jkmate-mcp`**: tickets y tareas (`.claude/skills/_shared/tickets-y-tareas.md`). Por
   ahora los skills no mueven tareas en el tablero ni cambian el estado de tickets: lo hace el
-  desarrollador en el portal; los skills solo lo recuerdan y comentan con confirmación.
+  desarrollador en el portal; los skills solo lo recuerdan y comentan con confirmación. Identifica
+  al dueño de la cuenta de Claude, que puede ser compartida: ante "a mí / mis / mi" (crear o listar
+  tareas) usar `JKMATE_COD_DESARROLLADOR` de `.env` explícito, nunca la omisión del parámetro ni
+  `user_info` (detalle en "Quién es yo" de ese archivo).
 
 Exploración acotada: ante algo sin pista clara, 1 o 2 búsquedas con la mejor hipótesis y, si no
 aparece, parar y preguntar.

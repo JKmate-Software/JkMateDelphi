@@ -140,9 +140,11 @@ Campos de `crear_tarea` y cómo resolverlos:
   del cliente 1023", "Reunión con Plenitud por conciliación de pasivos", no "Ticket 74486").
 - `COD_DESARROLLADOR` (obligatorio): si el usuario nombró a la persona pero no el código, llamar
   `listar_desarrolladores` y confirmar cuál es. Si no dijo a quién asignarla, preguntar — no asumir.
-  Si la tarea es **para el propio usuario** ("para mí", "asignámela"), usar `codDesarrollador` de
-  `user_info` (la identidad de la sesión) en vez de `listar_desarrolladores`, que devuelve cientos de
-  filas (usuarios por base y por cliente); en la confirmación decir "asignada a vos (código N)".
+  Si la tarea es **para el propio usuario** ("para mí", "asignámela"), usar `JKMATE_COD_DESARROLLADOR`
+  de `.env`, nunca `user_info` ni la omisión del parámetro (la cuenta de Claude puede ser compartida;
+  ver "Quién es yo" en `.claude/skills/_shared/tickets-y-tareas.md`); si la variable falta, preguntar
+  el código. Tampoco hace falta `listar_desarrolladores`, que devuelve cientos de filas (usuarios por
+  base y por cliente). En la confirmación decir "asignada a vos (código N)".
 - `NRO_TICKET`: solo si hay ticket asociado (paso 1).
 - `COD_TIPO_ASIGNACION_JK3`: proponer el sugerido por la plantilla y confirmarlo con el usuario. Si
   no está claro, llamar `listar_tipos_asignacion` y ofrecer las opciones.

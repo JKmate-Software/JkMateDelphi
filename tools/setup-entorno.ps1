@@ -10,7 +10,7 @@
     - fuentes del ERP en <repo>\VCSN (carpeta real, no junction) y N: apuntando ahi
     - fork mcpFirebird, en cualquier modo: compilado del ultimo GitHub Release + npm ci --omit=dev
       (o, si la carpeta es un clon con .git, git pull + npm install + npm run build), version minima
-    - .env (DEV_INITIALS), registro de bases + hardlink en .config-local\, .mcp.json (server
+    - .env (DEV_INITIALS, JKMATE_COD_DESARROLLADOR), registro de bases + hardlink en .config-local\, .mcp.json (server
       firebird), .firebird-activa y enabledMcpjsonServers en .claude\settings.local.json
     - delphi-build.json (dcc32, .dpr de cada proyecto, cliente) y las unidades del Library Path del IDE
     - variables de usuario con passwords (se piden ocultas, nunca se escriben en archivos)
@@ -48,6 +48,9 @@ param(
 
     # DEV_INITIALS para un .env nuevo (si falta, se pregunta).
     [string]$Iniciales,
+
+    # JKMATE_COD_DESARROLLADOR para .env, si esta vacio (si falta, se pregunta).
+    [string]$CodDesarrollador,
 
     [switch]$SinPlugin,
 
@@ -537,6 +540,45 @@ if (-not (Test-Path -LiteralPath $envPath)) {
                 foreach ($k in $nuevas) { $lineas += "$k=$($envEj[$k])" }
                 Escribir-Texto $envPath ($lineas -join "`r`n")
             } | Out-Null
+        }
+    }
+}
+
+# --- 5a. Desarrollador en tickets-jkmate-mcp -------------------------------------------------
+
+# El conector de claude.ai identifica al duenio de la cuenta de Claude, que puede ser compartida: los
+# pedidos "a mi / mis tareas" usan JKMATE_COD_DESARROLLADOR (ver _shared/tickets-y-tareas.md).
+# El script no puede consultar el MCP (es un conector de claude.ai): el codigo se pide a mano.
+Escribir-Seccion 'Desarrollador en tickets-jkmate-mcp'
+if (-not (Test-Path -LiteralPath $envPath)) {
+    Aviso 'Sin .env no se puede revisar JKMATE_COD_DESARROLLADOR: volve a correr el script despues de crearlo.'
+} else {
+    $codDev = (Leer-Env $envPath)['JKMATE_COD_DESARROLLADOR']
+    if ($codDev -match '^\d+$') {
+        Ok "JKMATE_COD_DESARROLLADOR=$codDev"
+    } else {
+        if ($codDev) { Aviso "JKMATE_COD_DESARROLLADOR='$codDev' en .env no es numerico." }
+        if (-not $CodDesarrollador -and -not $SoloVerificar) {
+            $CodDesarrollador = (Read-Host ('  Tu COD_DESARROLLADOR en tickets-jkmate-mcp (ENTER para dejarlo para despues; ' +
+                    'si no lo sabes, pedile a Claude "lista los desarrolladores")')).Trim()
+        }
+        if ($SoloVerificar) {
+            Aplicar 'Completar JKMATE_COD_DESARROLLADOR en .env' {} | Out-Null
+        } elseif ($CodDesarrollador -match '^\d+$') {
+            Aplicar "Poner JKMATE_COD_DESARROLLADOR=$CodDesarrollador en .env" {
+                $lineas = @(Get-Content -LiteralPath $envPath -Encoding UTF8)
+                $patron = '^\s*JKMATE_COD_DESARROLLADOR\s*='
+                if (@($lineas | Where-Object { $_ -match $patron }).Count -gt 0) {
+                    $lineas = @($lineas | ForEach-Object { if ($_ -match $patron) { "JKMATE_COD_DESARROLLADOR=$CodDesarrollador" } else { $_ } })
+                } else {
+                    $lineas += "JKMATE_COD_DESARROLLADOR=$CodDesarrollador"
+                }
+                Escribir-Texto $envPath ($lineas -join "`r`n")
+            } | Out-Null
+        } else {
+            if ($CodDesarrollador) { Aviso "'$CodDesarrollador' no es un COD_DESARROLLADOR valido (solo digitos)." }
+            Aviso ('JKMATE_COD_DESARROLLADOR vacio: ante "creame una tarea a mi" o "mis tareas" el agente va a preguntar ' +
+                'quien sos. Completalo en .env o volve a correr con -CodDesarrollador.')
         }
     }
 }

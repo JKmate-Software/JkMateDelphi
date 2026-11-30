@@ -5,9 +5,10 @@ description: >-
   openspec-sync-specs y después openspec-archive-change en un solo flujo, avisa si quedan scripts en
   db-scripts/<change>/pendientes/ sin aplicar o tasks de compilación/verificación sin cerrar, lista
   los scripts de aplicados/ que hay que llevar a las bases de los clientes y los archivos Delphi a
-  devolver (Check In) o agregar en JEDI VCS (marcando cuáles siguen tomados), ofrece comentar o
-  editar la tarea y comentar el ticket asociados en proposal.md (pasar la tarea a Finalizada y cerrar
-  el ticket los hace el desarrollador en el portal), sugiere crear una tarea por cada task
+  devolver (Check In) o agregar en JEDI VCS (marcando cuáles siguen tomados), propone un comentario
+  técnico de cierre en la tarea y un mensaje para el cliente en el ticket asociados en proposal.md
+  (cada uno se publica con ok; pasar la tarea a Finalizada y cerrar el ticket los hace el
+  desarrollador en el portal), sugiere crear una tarea por cada task
   "(fuera del repo)" pendiente y ofrece el commit de la capa de planificación, siempre con
   confirmación. Usar ante "archivá / cerrá / dá por terminado el change", aunque no se nombre este
   skill.
@@ -90,10 +91,12 @@ Solo si el archive terminó bien. Armá una lista para el desarrollador (no ejec
 Solo si el archive terminó bien. Para cada punto, preguntá qué hacer; si el usuario no quiere, no
 insistas.
 
-- **Tarea** (si hay; usá "Acciones sobre tareas y tickets" de `_shared/tickets-y-tareas.md`):
-  comentar que el change quedó implementado y archivado (podés incluir la lista del paso 6), o
-  editarla.
-- **Ticket** (si hay; mismo documento): comentarlo o nada.
+- **Mensajes de cierre** (si hay tarea y/o ticket): seguí "Mensajes de inicio y cierre" de
+  `_shared/tickets-y-tareas.md` (parte **Cierre**), redactando a partir del change archivado
+  (proposal, design, tasks, scripts aplicados) y de la lista del paso 6 para la tarea. Mostrá juntos
+  el comentario técnico para la tarea y el mensaje para el cliente en el ticket (≤ 2000 caracteres),
+  y publicá cada uno solo con su ok.
+- **Editar la tarea** (`editar_tarea`): solo a pedido, con "Acciones sobre tareas y tickets".
 - **Recordatorio** (si hay tarea o ticket, sin preguntar): pasar la tarea a **Finalizada** y cerrar
   el ticket en el portal los hace el desarrollador (ver "Tablero de tareas y cierre de tickets" en
   `_shared/tickets-y-tareas.md`). No los hagas por MCP aunque lo pida al pasar.
@@ -108,8 +111,9 @@ Al resumen de `openspec-archive-change` (sin recortarlo) sumale:
 
 - los avisos del paso 3, si hubo;
 - la lista del paso 6;
-- qué se hizo con la tarea, el ticket y el trabajo fuera del repo (comentado / editado / tarea
-  creada / sin acción / MCP no disponible), más el recordatorio de pasar la tarea a Finalizada y
+- qué se hizo con la tarea, el ticket y el trabajo fuera del repo (mensaje de cierre en la tarea
+  publicado o no / mensaje al cliente publicado, ajustado o no publicado / tarea editada / tarea
+  creada / sin acción / MCP no disponible, con el texto para cargarlo a mano), más el recordatorio de pasar la tarea a Finalizada y
   cerrar el ticket en el portal;
 - **git, solo este change**: cada desarrollador puede tener varios changes abiertos a la vez, así que
   el commit lleva únicamente las rutas de este change:

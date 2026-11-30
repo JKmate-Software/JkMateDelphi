@@ -71,7 +71,10 @@ Detalle de lo que configura el instalador (por si hay que hacerlo o revisarlo a 
    ```
 
 2. **Iniciales del desarrollador** — prefijan el nombre de cada change (ej. `ap-nombre-del-change`):
-   copiar `.env.example` a `.env` y completar `DEV_INITIALS` en minúscula, sin puntos.
+   copiar `.env.example` a `.env` y completar `DEV_INITIALS` en minúscula, sin puntos. Completar
+   también `JKMATE_COD_DESARROLLADOR` con tu código del MCP de tickets: los pedidos "a mí / mis
+   tareas" lo usan en vez del dueño de la cuenta de Claude, que puede ser compartida (si no lo
+   sabés, pedile a Claude "listá los desarrolladores").
 
 3. **MCP de Firebird** — bajar el compilado del último
    [release](https://github.com/JKmate-Software/mcpFirebird/releases) del fork, fuera de este repo:

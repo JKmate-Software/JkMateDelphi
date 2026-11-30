@@ -5,8 +5,9 @@ description: >-
   openspec-propose, agregando: prefijo DEV_INITIALS en el nombre, trazabilidad con la tarea de
   desarrollador y/o el ticket de origen en proposal.md, unidades .pas/.dfm y módulos afectados con su
   variante {$IFDEF}, SQL completo de cada task de BD en db-scripts/<change>/pendientes/, impacto con
-  riesgo (Delphi + BD + JK3 web) cuando se modifica algo existente, tasks de compilación por módulo, y
-  las convenciones de docs/conventions y convenciones-jkmate. Usar ante "proponé un change", "armame
+  riesgo (Delphi + BD + JK3 web) cuando se modifica algo existente, tasks de compilación por módulo,
+  las convenciones de docs/conventions y convenciones-jkmate, y propone un comentario técnico de inicio
+  en la tarea y un mensaje para el cliente en el ticket (cada uno se publica con ok). Usar ante "proponé un change", "armame
   la propuesta", un número de tarea para proponer, o al pasar de una exploración a una propuesta
   formal, aunque no se nombre este skill.
 ---
@@ -200,11 +201,22 @@ escribir `tasks.md`. Casos frecuentes en este repo:
 Si sigue siendo ambiguo, pausá y preguntá; no lo resuelvas con una nota ni con una task de
 "confirmar después".
 
-## 10. Resultado
+## 10. Mensajes de inicio en la tarea y el ticket
+
+Solo si hay tarea y/o ticket (paso 1; el ticket puede venir del `NRO_TICKET` de la tarea) y los
+artifacts quedaron escritos. Seguí "Mensajes de inicio y cierre" de
+`.claude/skills/_shared/tickets-y-tareas.md` (parte **Inicio**): mostrá juntos el comentario técnico
+para la tarea y el mensaje para el cliente en el ticket, y publicá cada uno solo con su ok (o tras el
+ajuste que pida el desarrollador). Si este change ya tenía su mensaje de inicio (se está
+re-proponiendo), no lo dupliques.
+
+## 11. Resultado
 
 Al resumen de `openspec-propose` (sin recortarlo) sumale:
 
 - Tarea y/o ticket agregados a `proposal.md`.
+- Mensajes de inicio (paso 10): tarea comentada o no / ticket publicado, ajustado o no publicado /
+  MCP no disponible (con el texto para cargarlo a mano).
 - Unidades, módulos y variante afectados.
 - Scripts dejados en `pendientes/`, `rollback/` y `datos-prueba/`, aclarando que `jkmate-apply` va a
   pedir confirmación antes de aplicarlos.
