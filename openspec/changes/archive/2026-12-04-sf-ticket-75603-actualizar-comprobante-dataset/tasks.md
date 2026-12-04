@@ -10,10 +10,12 @@ Sin tasks de BD: el change no crea ni modifica objetos de base.
 
 ## 2. Verificación funcional manual (desarrollador)
 
-- [ ] 2.1 Probar en escritorio "Imputación y facturación de cuotas" (`TFormFacturacionFondos`) contra una base con JK3 web, y dejar constancia del resultado en el change:
+- [x] 2.1 Probar en escritorio "Imputación y facturación de cuotas" (`TFormFacturacionFondos`) contra una base con JK3 web, y dejar constancia del resultado en el change:
   - Caso del ticket: abrir el formulario con un talonario, facturar en JK3 web con ese talonario, volver a escritorio, presionar el botón de actualizar número (junto a Talonario): muestra el próximo número libre y se puede facturar sin "comprobante ya emitido".
   - Presionar el botón varias veces seguidas: no aparece "El Dataset CONS ya esta abierto".
   - Forzar un fallo (por ejemplo, dejar una transacción abierta en JK3 o en isql que bloquee `NUMEROS_EMITIR` del talonario), presionar el botón, liberar el bloqueo y volver a presionar: el segundo intento funciona.
   - Talonario sin numeración automática: después de presionar el botón, `NUMEROS_EMITIR.NUMERO_EMITIR` del talonario queda en el número mostrado (igual que antes).
   - Sin talonario elegido: el botón no hace nada ni da error.
-- [ ] 2.2 Abrir `TFormFacturacionPagosCuenta` (`UFacturacionPagosCuenta.pas`), presionar el botón de actualizar número y verificar que muestra el próximo número sin errores.
+- [x] 2.2 Abrir `TFormFacturacionPagosCuenta` (`UFacturacionPagosCuenta.pas`), presionar el botón de actualizar número y verificar que muestra el próximo número sin errores.
+
+Resultado de la verificación manual (2026-12-04): el desarrollador probó en escritorio y confirmó que funciona.
