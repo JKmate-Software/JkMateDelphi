@@ -798,7 +798,7 @@ if ($cfg) {
     $nProy = @($cfg.proyectos.PSObject.Properties).Count
     if ($nProy -eq 0) { Aviso 'delphi-build.json no tiene proyectos: cargalos (ver delphi-build.json.example).' }
     elseif ($sinDpr.Count -eq 0) { Ok "$nProy proyecto(s), todos con su .dpr" }
-    else { Aviso "Proyectos con .dpr inexistente: $($sinDpr -join ', ') (ajusta proyectos.<x>.dpr: en el equipo estan en D:\ProyectosJakemate\Todos)." }
+    else { Aviso "Proyectos con .dpr inexistente: $($sinDpr -join ', ') (ajusta proyectos.<x>.dpr: estan versionados en delphi-proyectos\, ver delphi-build.json.example)." }
     if ($sinUses.Count -gt 0 -and $hayVcsn) { Aviso "Proyectos con UsesModulo*.pas inexistente en VCSN: $($sinUses -join ', ')." }
 
     $cliCfg = "$($cfg.cliente)"

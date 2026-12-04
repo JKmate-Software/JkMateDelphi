@@ -8,7 +8,8 @@ Capa de trabajo **OpenSpec + skills** sobre el ERP de escritorio **JKMate** (Del
 Firebird 3.0). Hay dos capas:
 
 1. **Planificación y tooling** (raíz, versionado en git `JKmate-Software/JkMateDelphi`):
-   `openspec/`, `.claude/skills/`, `db-scripts/`, `docs/`, `delphi-defines.json`.
+   `openspec/`, `.claude/skills/`, `db-scripts/`, `docs/`, `delphi-defines.json`,
+   `delphi-proyectos/` (los `.dpr`/`.dproj` de los ejecutables).
 2. **Código del ERP** (`VCSN/`): se versiona con **JEDI VCS**, no con git (`VCSN/` está en
    `.gitignore`: trae certificados `.key/.cer/.pfx` y `.ini` de conexión). Nunca agregar nada de
    `VCSN/` a git.
@@ -22,7 +23,7 @@ apunta ahí); el entorno se arma y verifica con `tools/setup-entorno.ps1`.
 - `VCSN/` (raíz): core compartido (`Abm`, `UFormDialogo`, `UFormBotonera`, `ReportFormatoGeneral`,
   `MiAccesoDb`, `Funciones`, `VarGlobales`, `UFabrica`). Tocarlo impacta a **todos** los ejecutables.
 - `VCSN/moduloXxx/`: formularios catalogados por área de uso. La carpeta **no** es el ejecutable:
-  cada `ModuloXxx.dpr` (en `D:\ProyectosJakemate\Todos\`) arma su exe con
+  cada `ModuloXxx.dpr` (en `delphi-proyectos/`) arma su exe con
   `VCSN/moduloXxx/UsesModuloXxx.pas`, que incluye formularios de otras carpetas.
 - `VCSN/submoduloXxx/`, `frames/`, `dlgsvarios/`, `fichasvarias/`: piezas reutilizables.
 - `VCSN/aplicvarias/`: utilitarios y servicios aparte. `VCSN/proyectosdelphi/`: obsoleto.

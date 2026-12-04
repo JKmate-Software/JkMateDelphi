@@ -1,2 +1,12 @@
 # Los archivos versionados (md, json, yaml, ps1) se guardan en LF, como están en disco.
 * text=auto eol=lf
+
+# Fuentes y proyectos Delphi (delphi-proyectos/): CRLF como los espera el IDE; recursos binarios.
+*.dpr text eol=crlf
+*.dproj text eol=crlf
+*.groupproj text eol=crlf
+*.pas text eol=crlf
+*.dfm text eol=crlf
+*.manifest text eol=crlf
+*.res binary
+*.ico binary

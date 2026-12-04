@@ -17,6 +17,7 @@ delphi-build-fb5.json
 !/workspace/README.md
 
 # Salida de compilación y temporales de Delphi (por si alguno queda fuera de VCSN)
+/delphi-proyectos/salida/
 *.dcu
 *.exe
 *.dll
@@ -24,6 +25,9 @@ delphi-build-fb5.json
 *.identcache
 *.local
 *.dsk
+*.stat
+*.otares
+*.tvsconfig
 *.~*
 __history/
 __recovery/

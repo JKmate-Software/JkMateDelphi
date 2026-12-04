@@ -1,0 +1,192 @@
+﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{15FF5B31-EDD9-456F-9685-D78C3B5EB06D}</ProjectGuid>
+    </PropertyGroup>
+    <ItemGroup>
+        <Projects Include="ModuloCentral.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="ModuloCompras.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="ModuloContabilidad.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="ModuloEstadisticas.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="ModuloFondos.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="ModuloFuneraria.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="ModuloIntegrador.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="ModuloParque.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="ModuloPersonal.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="ModuloServiciosSociales.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="ModuloStock.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="ModuloVentas.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="ModuloVentaspos.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="ModuloVisitas.dproj">
+            <Dependencies/>
+        </Projects>
+    </ItemGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Default.Personality.12</Borland.Personality>
+        <Borland.ProjectType/>
+        <BorlandProject>
+            <Default.Personality/>
+        </BorlandProject>
+    </ProjectExtensions>
+    <Target Name="ModuloCentral">
+        <MSBuild Projects="ModuloCentral.dproj"/>
+    </Target>
+    <Target Name="ModuloCentral:Clean">
+        <MSBuild Projects="ModuloCentral.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="ModuloCentral:Make">
+        <MSBuild Projects="ModuloCentral.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="ModuloCompras">
+        <MSBuild Projects="ModuloCompras.dproj"/>
+    </Target>
+    <Target Name="ModuloCompras:Clean">
+        <MSBuild Projects="ModuloCompras.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="ModuloCompras:Make">
+        <MSBuild Projects="ModuloCompras.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="ModuloContabilidad">
+        <MSBuild Projects="ModuloContabilidad.dproj"/>
+    </Target>
+    <Target Name="ModuloContabilidad:Clean">
+        <MSBuild Projects="ModuloContabilidad.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="ModuloContabilidad:Make">
+        <MSBuild Projects="ModuloContabilidad.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="ModuloEstadisticas">
+        <MSBuild Projects="ModuloEstadisticas.dproj"/>
+    </Target>
+    <Target Name="ModuloEstadisticas:Clean">
+        <MSBuild Projects="ModuloEstadisticas.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="ModuloEstadisticas:Make">
+        <MSBuild Projects="ModuloEstadisticas.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="ModuloFondos">
+        <MSBuild Projects="ModuloFondos.dproj"/>
+    </Target>
+    <Target Name="ModuloFondos:Clean">
+        <MSBuild Projects="ModuloFondos.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="ModuloFondos:Make">
+        <MSBuild Projects="ModuloFondos.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="ModuloFuneraria">
+        <MSBuild Projects="ModuloFuneraria.dproj"/>
+    </Target>
+    <Target Name="ModuloFuneraria:Clean">
+        <MSBuild Projects="ModuloFuneraria.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="ModuloFuneraria:Make">
+        <MSBuild Projects="ModuloFuneraria.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="ModuloIntegrador">
+        <MSBuild Projects="ModuloIntegrador.dproj"/>
+    </Target>
+    <Target Name="ModuloIntegrador:Clean">
+        <MSBuild Projects="ModuloIntegrador.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="ModuloIntegrador:Make">
+        <MSBuild Projects="ModuloIntegrador.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="ModuloParque">
+        <MSBuild Projects="ModuloParque.dproj"/>
+    </Target>
+    <Target Name="ModuloParque:Clean">
+        <MSBuild Projects="ModuloParque.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="ModuloParque:Make">
+        <MSBuild Projects="ModuloParque.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="ModuloPersonal">
+        <MSBuild Projects="ModuloPersonal.dproj"/>
+    </Target>
+    <Target Name="ModuloPersonal:Clean">
+        <MSBuild Projects="ModuloPersonal.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="ModuloPersonal:Make">
+        <MSBuild Projects="ModuloPersonal.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="ModuloServiciosSociales">
+        <MSBuild Projects="ModuloServiciosSociales.dproj"/>
+    </Target>
+    <Target Name="ModuloServiciosSociales:Clean">
+        <MSBuild Projects="ModuloServiciosSociales.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="ModuloServiciosSociales:Make">
+        <MSBuild Projects="ModuloServiciosSociales.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="ModuloStock">
+        <MSBuild Projects="ModuloStock.dproj"/>
+    </Target>
+    <Target Name="ModuloStock:Clean">
+        <MSBuild Projects="ModuloStock.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="ModuloStock:Make">
+        <MSBuild Projects="ModuloStock.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="ModuloVentas">
+        <MSBuild Projects="ModuloVentas.dproj"/>
+    </Target>
+    <Target Name="ModuloVentas:Clean">
+        <MSBuild Projects="ModuloVentas.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="ModuloVentas:Make">
+        <MSBuild Projects="ModuloVentas.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="ModuloVentaspos">
+        <MSBuild Projects="ModuloVentaspos.dproj"/>
+    </Target>
+    <Target Name="ModuloVentaspos:Clean">
+        <MSBuild Projects="ModuloVentaspos.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="ModuloVentaspos:Make">
+        <MSBuild Projects="ModuloVentaspos.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="ModuloVisitas">
+        <MSBuild Projects="ModuloVisitas.dproj"/>
+    </Target>
+    <Target Name="ModuloVisitas:Clean">
+        <MSBuild Projects="ModuloVisitas.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="ModuloVisitas:Make">
+        <MSBuild Projects="ModuloVisitas.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="Build">
+        <CallTarget Targets="ModuloCentral;ModuloCompras;ModuloContabilidad;ModuloEstadisticas;ModuloFondos;ModuloFuneraria;ModuloIntegrador;ModuloParque;ModuloPersonal;ModuloServiciosSociales;ModuloStock;ModuloVentas;ModuloVentaspos;ModuloVisitas"/>
+    </Target>
+    <Target Name="Clean">
+        <CallTarget Targets="ModuloCentral:Clean;ModuloCompras:Clean;ModuloContabilidad:Clean;ModuloEstadisticas:Clean;ModuloFondos:Clean;ModuloFuneraria:Clean;ModuloIntegrador:Clean;ModuloParque:Clean;ModuloPersonal:Clean;ModuloServiciosSociales:Clean;ModuloStock:Clean;ModuloVentas:Clean;ModuloVentaspos:Clean;ModuloVisitas:Clean"/>
+    </Target>
+    <Target Name="Make">
+        <CallTarget Targets="ModuloCentral:Make;ModuloCompras:Make;ModuloContabilidad:Make;ModuloEstadisticas:Make;ModuloFondos:Make;ModuloFuneraria:Make;ModuloIntegrador:Make;ModuloParque:Make;ModuloPersonal:Make;ModuloServiciosSociales:Make;ModuloStock:Make;ModuloVentas:Make;ModuloVentaspos:Make;ModuloVisitas:Make"/>
+    </Target>
+    <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
+</Project>

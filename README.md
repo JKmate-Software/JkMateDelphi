@@ -114,8 +114,8 @@ Detalle de lo que configura el instalador (por si hay que hacerlo o revisarlo a 
    skills: [.claude/skills/_shared/firebird-mcp.md](.claude/skills/_shared/firebird-mcp.md).
 
 4. **Compilación** (la usa `jkmate-apply`) — copiar `delphi-build.json.example` a
-   `delphi-build.json`, revisar la ruta de `dcc32` y de cada `.dpr`
-   (`D:\ProyectosJakemate\Todos\`). Siempre se compila para un cliente puntual: `-Cliente`
+   `delphi-build.json` y revisar la ruta de `dcc32` (los `.dpr` están versionados en
+   [delphi-proyectos/](delphi-proyectos/README.md) y el `.example` ya apunta ahí). Siempre se compila para un cliente puntual: `-Cliente`
    (`jkmate-apply` lo pasa siempre, tomado de la task de compilación) o, si no se pasa, el
    `cliente` de `delphi-build.json` (una clave de `delphi-defines.json`). Sin ninguno de los dos, el
    script responde `RESULTADO: CONFIG`. No depende de la base del MCP. Si tu `delphi-build.json`
