@@ -21,7 +21,7 @@ Sin cambios: `VCSN/moduloparque/UCuboEstadosParcelas.pas` / `.dfm` no se modific
 
 ## 3. Verificación funcional (desarrollador)
 
-- [ ] 3.1 Abrir Parque > Cubo Estados Parcelas con el ejecutable actual contra la base del change:
+- [x] 3.1 Abrir Parque > Cubo Estados Parcelas con el ejecutable actual contra la base del change:
   - aparecen todas las parcelas, con y sin propuesta
   - las dimensiones Telefono Movil, DNI, Estado Deuda Credito, Cuotas Adeudadas Cuo Per, Cuotas Adeudadas Credito y Cobrador están disponibles y se pueden arrastrar a filas
   - una parcela sin deuda muestra 0 aunque la anterior en la grilla tenga deuda
