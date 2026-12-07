@@ -97,6 +97,13 @@ contra una base fuera de este flujo (detalle en `db-scripts/README.md`):
 - El script pasa a `aplicados/AAAAMMDD-NN-<nombre>.sql` solo tras ejecutarse o tras confirmar el
   desarrollador que lo aplicó.
 - Las bases de clientes se actualizan aparte (actualizador / instalación), nunca desde los skills.
+- **Migraciones** (FirebirdMigraciones + ClienteFlutterMigraciones, detalle en
+  `.claude/skills/_shared/migraciones.md`): al aplicar, cada sentencia de un script del change lleva
+  el parámetro `change` de `execute-query`. Los skills consultan los scripts del repositorio central
+  pendientes en la base (`--pendientes`, solo lectura) y nunca los aplican. Al archivar, adoptar filas
+  de `DB_AUDITORIA_CAMBIOS` sin change (`SPDB_ADOPTAR_CAMBIOS_CHANGE`, nunca un `UPDATE` directo)
+  requiere su propio ok sobre las filas mostradas, y subir la migración (`--subir`) un ok explícito
+  sobre la previsualización, distinto del de los scripts y del archive.
 - Nunca reescribir SQL para esquivar el filtro `validateSql` ni activar
   `MCP_FIREBIRD_SKIP_SAFETY_CHECK`. Las passwords van en variables de entorno del usuario
   (`FIREBIRD_PASSWORD` o la `passwordEnv` de cada base), nunca en el registro ni en archivos

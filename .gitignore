@@ -7,6 +7,7 @@
 .mcp.json
 delphi-build.json
 delphi-build-fb5.json
+migraciones-conexion.md
 .firebird-activa
 .claude/settings.local.json
 # Hardlink del registro de bases (vive en el perfil del usuario; lo crea setup-entorno.ps1)

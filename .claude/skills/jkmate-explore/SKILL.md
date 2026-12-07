@@ -43,6 +43,15 @@ Antes de entrar en modo explore, resolvé según `.claude/skills/_shared/ubicar-
 
 Sumá esto al brief. Si no se puede ubicar con 1 o 2 búsquedas, anotalo como pregunta abierta y seguí.
 
+## 3b. Migraciones pendientes en la base
+
+Consultá los scripts del repositorio central pendientes de aplicar según
+`.claude/skills/_shared/migraciones.md` ("Consultar los scripts pendientes de la base"): una vez por
+invocación, contra la base del cliente del ticket, sin filtros salvo que el desarrollador haya
+indicado tablas o SPs. Si hay coincidentes, sumá el aviso al brief (un SP del problema puede estar
+desactualizado en la copia); si la base está al día, no lo menciones; si la herramienta no está
+disponible, una línea. No esperes respuesta: seguí con el paso 4.
+
 ## 4. Modo explore
 
 Invocá `openspec-explore` (Skill tool) con el brief como argumento y seguí su postura: pensar en voz

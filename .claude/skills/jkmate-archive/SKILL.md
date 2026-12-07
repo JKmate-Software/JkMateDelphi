@@ -5,7 +5,9 @@ description: >-
   openspec-sync-specs y después openspec-archive-change en un solo flujo, avisa si quedan scripts en
   db-scripts/<change>/pendientes/ sin aplicar o tasks de compilación/verificación sin cerrar, lista
   los scripts de aplicados/ que hay que llevar a las bases de los clientes y los archivos Delphi a
-  devolver (Check In) o agregar en JEDI VCS (marcando cuáles siguen tomados), propone un comentario
+  devolver (Check In) o agregar en JEDI VCS (marcando cuáles siguen tomados), ofrece adoptar y subir
+  al repositorio central de migraciones los DDL que el change aplicó en su base (ClienteFlutterMigraciones,
+  con previsualización y ok), propone un comentario
   técnico de cierre en la tarea y un mensaje para el cliente en el ticket asociados en proposal.md
   (cada uno se publica con ok; pasar la tarea a Finalizada y cerrar el ticket los hace el
   desarrollador en el portal), sugiere crear una tarea por cada task
@@ -86,6 +88,117 @@ Solo si el archive terminó bien. Armá una lista para el desarrollador (no ejec
   **escribible = todavía tomado** (falta el Check In o el alta; bloquea al resto del equipo) o
   **solo lectura = ya devuelto** (no hace falta hacer nada). Si no existe, decilo.
 
+## 6b. Migración al repositorio central
+
+Lleva al repositorio central de migraciones (ClienteFlutterMigraciones) los DDL que el change aplicó
+en su base. Solo corre si el archive terminó bien. Referencia: `.claude/skills/_shared/migraciones.md`.
+
+- **Base**: la de `**Base:**` en `proposal.md` del change archivado (si no está, la de los
+  encabezados `Base:` de sus scripts en `aplicados/`; si son varias, preguntá cuál subir). Sin
+  scripts en `aplicados/` ni filas con su change, no menciones el paso.
+- Todas las consultas, con `mcp__firebird__execute-query`, `base` explícita y **sin** `change`. Si
+  `firebird` no está conectado, una línea y saltá el paso (las filas quedan pendientes).
+
+### 6b.1 ¿Hay algo que migrar?
+
+1. Objetos del change (determinista, no leas los SQL a mano):
+   `powershell -NoProfile -ExecutionPolicy Bypass -File .claude\skills\jkmate-archive\scripts\objetos-del-change.ps1 -Change <name>`
+   Devuelve `fecha_desde`, `objetos` (`tipo_objeto`, `nombre_objeto`, `archivo`, `fecha`),
+   `sin_objeto` (DML y sentencias no auditadas) y `errores` (mencionalos: sus objetos no entran).
+2. Filas ya etiquetadas y pendientes:
+   `SELECT COUNT(*) AS PENDIENTES FROM DB_AUDITORIA_CAMBIOS WHERE COD_MIGRACION IS NULL AND NOMBRE_CHANGE = ?`
+   con `params: ["<name>"]`.
+3. Candidatas a adoptar, solo si `objetos` no está vacío (un par por objeto distinto, con `OR`; no
+   uses `UNION`, el filtro del server lo rechaza):
+   ```sql
+   SELECT A.COD_AUDITORIA, A.FECHA, A.EVENTO, A.TIPO_OBJETO, A.NOMBRE_OBJETO, A.CLIENT_HOST,
+          A.CLIENT_PROCESS, A.COD_USUARIO_DB, U.ALIAS, A.CURRENT_USER_NAME
+   FROM DB_AUDITORIA_CAMBIOS A LEFT JOIN DB_USUARIOS U ON U.COD_USUARIO_DB = A.COD_USUARIO_DB
+   WHERE A.COD_MIGRACION IS NULL AND A.NOMBRE_CHANGE IS NULL AND A.FECHA >= ?
+     AND NOT EXISTS (SELECT 1 FROM DB_AUDITORIA_CAMBIOS C
+                     WHERE C.COD_MIGRACION IS NULL AND C.NOMBRE_CHANGE = ?
+                       AND C.TIPO_OBJETO = A.TIPO_OBJETO AND C.NOMBRE_OBJETO = A.NOMBRE_OBJETO)
+     AND ((A.TIPO_OBJETO = ? AND A.NOMBRE_OBJETO = ?) OR (...))
+   ORDER BY A.FECHA
+   ```
+   con `params: ["<fecha_desde>", "<name>", "<tipo1>", "<nombre1>", ...]`. El `NOT EXISTS` deja
+   afuera los objetos que ya tienen alguna fila con el change: RN-01 suma sus filas sin change al
+   lote igual (aparecen en la previsualización como arrastradas).
+
+Si pendientes y candidatas dan 0, **no menciones el paso**.
+
+### 6b.2 Adopción (solo si hay candidatas)
+
+Las candidatas son DDL sobre objetos del change que quedaron sin etiqueta (aplicados a mano, sin el
+parámetro `change`, o de otro desarrollador). Mostralas en una tabla: `COD_AUDITORIA`, fecha, evento,
+tipo y objeto, host (`CLIENT_HOST`), proceso (`CLIENT_PROCESS`, solo el ejecutable) y autor (`ALIAS`,
+o `COD_USUARIO_DB`). Remarcá las de otro host o autor que no sea el tuyo ni ANONIMO.
+
+Preguntá cuáles adoptar (todas, algunas por `COD_AUDITORIA`, ninguna). Vale solo un ok explícito
+sobre la tabla mostrada; "archivá y hacé todo" dicho antes no cuenta. Sin ok, no se etiqueta nada.
+
+Con el ok, por cada `COD_AUDITORIA` confirmado, en orden, una llamada (sin `change`):
+
+```sql
+SELECT CANTIDAD_ADOPTADA, RESULTADO, MENSAJE_ERROR FROM SPDB_ADOPTAR_CAMBIOS_CHANGE(?, ?, ?, ?)
+```
+
+con `params: ["<name>", "<TIPO_OBJETO>", "<NOMBRE_OBJETO>", <COD_AUDITORIA>]`. Siempre con
+`COD_AUDITORIA` (nunca `NULL`: adoptaría todas las filas del objeto, incluidas las no mostradas).
+Ante el primer `RESULTADO = 0` o error, pará, informá el `MENSAJE_ERROR` y qué filas quedaron
+adoptadas, y seguí con 6b.3 con lo que haya. Es la única escritura fuera de `db-scripts/`
+(`CLAUDE.md`, "Seguridad de datos"): nunca un `UPDATE` directo a la tabla.
+
+### 6b.3 Previsualización (dry-run)
+
+1. **Herramienta**: `CF_MIGRACIONES_EXE` de `.env` y la conexión de la base en `migraciones-conexion.md`.
+   Si falta alguna o el ejecutable no existe, decí cuál, que las filas quedan pendientes con su change
+   para subirlas desde ClienteFlutterMigraciones, y terminá el paso. Nunca subas por otra vía.
+2. **Descripción**: `Change <name>`, más `| Tarea JKmate #<n>` y `| Ticket JKmate #<n>` según la
+   trazabilidad del paso 2. Sin comillas dobles adentro.
+3. **Invocación** (ver "Invocación" en `_shared/migraciones.md`; archivos `cfm-dryrun.json` /
+   `cfm-dryrun.err`), sin `--cod-proceso`:
+   `-ArgumentList '--subir', '"--conexion=<conexión>"', '--change=<name>', '"--nombre=<name, primeros 50 caracteres>"', '"--descripcion=<descripción>"', '--dry-run'`
+4. **Según el código de salida**:
+   - `0`: dry-run sin conflictos → mostralo (punto 5) y pedí el ok.
+   - `2` (`sin_cambios`): nada que subir para este change. Informalo; no es un error.
+   - `3` (`conflicto`): listá `conflictos` (tipo, objeto y los tres hashes) y decí que se resuelven en
+     ClienteFlutterMigraciones. **No ofrezcas la subida**, no intentes resolverlos ni reintentes.
+   - `5`: precondición local (`sin_sesion`, `conexion_inexistente`, `esquema_sin_filtro_change`...):
+     herramienta no disponible; informá el `mensaje` y qué falta.
+   - `1` con `error.codigo: "rechazo_negocio"`, `etapa: "seleccion"` y "No hay objetos
+     seleccionados": la limpieza previa descartó todo (p. ej. un objeto creado y borrado dentro del
+     change). Tratalo como `sin_cambios`.
+   - `1` o `4` (otro caso): informá `error.codigo`, `error.etapa` y `error.mensaje`. No reintentes.
+   - Sin JSON en stdout: herramienta no disponible (hace falta ClienteFlutterMigraciones 1.2.0+).
+5. **Mostrar**: base y conexión; las `filas` agrupadas por objeto (`tipoObjeto` + `nombreObjeto`),
+   con `codAuditoria` y origen. Las de `origen: "arrastrada_rn01"` van marcadas como arrastradas por
+   RN-01 (todas las filas pendientes de un objeto suben juntas) con su `nombreChange` (o "sin
+   change"). Debajo, las **consolidadas**: consultá
+   `SELECT COD_AUDITORIA, FECHA, EVENTO, TIPO_OBJETO, NOMBRE_OBJETO FROM DB_AUDITORIA_CAMBIOS WHERE COD_MIGRACION IS NULL AND NOMBRE_CHANGE = ? ORDER BY FECHA`
+   con `params: ["<name>"]` y listá las que no figuran en `filas` como "consolidadas en el último
+   estado del objeto" (viajan igual, con `OMITIDO_OPTIMIZACION = 1`). Cerrá con `resumen` y el
+   usuario (`usuario.alias`), y las `advertencias` si hay.
+
+### 6b.4 Subida
+
+- Pedí un ok explícito para subir **esa** previsualización. No valen la aprobación del change, la del
+  archive, el ok de los scripts ni un "seguí" dado antes de verla.
+- Si declina: no se sube nada; las filas quedan pendientes con su change.
+- Con el ok, repetí primero el dry-run. Si el conjunto de `codAuditoria` cambió, mostrá la nueva
+  previsualización y pedí otro ok. Si es el mismo, corré la misma invocación **sin** `--dry-run`
+  (archivos `cfm-subida.json` / `cfm-subida.err`).
+- Resultado:
+  - `0` y `staging: "confirmado"`: informá `codScript` (y `codMigracion`).
+  - `1` con `staging: "sin_registro_local"`: el repositorio **ya confirmó** el script. Informá
+    `codScript` y que el registro local falló: se resuelve desde ClienteFlutterMigraciones. Nunca
+    reintentes la subida.
+  - `3`: conflicto aparecido entre el dry-run y la subida: no se sube.
+  - Otro código: informá `error` y que no se reintenta. `staging: "abandonado"` es solo una
+    advertencia.
+
+La migración no genera archivos en el repo: no suma rutas al commit.
+
 ## 7. Cerrar el loop: tarea, ticket y trabajo fuera del repo
 
 Solo si el archive terminó bien. Para cada punto, preguntá qué hacer; si el usuario no quiere, no
@@ -93,7 +206,8 @@ insistas.
 
 - **Mensajes de cierre** (si hay tarea y/o ticket): seguí "Mensajes de inicio y cierre" de
   `_shared/tickets-y-tareas.md` (parte **Cierre**), redactando a partir del change archivado
-  (proposal, design, tasks, scripts aplicados) y de la lista del paso 6 para la tarea. Mostrá juntos
+  (proposal, design, tasks, scripts aplicados) y de la lista del paso 6 para la tarea (con el
+  `codScript` de la migración, si el paso 6b la subió). Mostrá juntos
   el comentario técnico para la tarea y el mensaje para el cliente en el ticket (≤ 2000 caracteres),
   y publicá cada uno solo con su ok.
 - **Editar la tarea** (`editar_tarea`): solo a pedido, con "Acciones sobre tareas y tickets".
@@ -111,6 +225,9 @@ Al resumen de `openspec-archive-change` (sin recortarlo) sumale:
 
 - los avisos del paso 3, si hubo;
 - la lista del paso 6;
+- si el paso 6b corrió: filas adoptadas (`COD_AUDITORIA`) y migración subida con su `codScript`, o
+  no subida y por qué (declinada, sin cambios, conflictos, herramienta no disponible o error), con
+  las filas pendientes con su change;
 - qué se hizo con la tarea, el ticket y el trabajo fuera del repo (mensaje de cierre en la tarea
   publicado o no / mensaje al cliente publicado, ajustado o no publicado / tarea editada / tarea
   creada / sin acción / MCP no disponible, con el texto para cargarlo a mano), más el recordatorio de pasar la tarea a Finalizada y

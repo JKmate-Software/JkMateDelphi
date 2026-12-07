@@ -149,6 +149,15 @@ No se "prueba a ver si anda" con una escritura.
 
 ### 4.2 Confirmación explícita, una por grupo
 
+- **Migraciones pendientes, antes de mostrar el grupo**: consultá según `_shared/migraciones.md`
+  ("Consultar los scripts pendientes de la base"), contra la base destino, cada vez que vayas a pedir
+  un ok (sin reutilizar resultados de la sesión), con los SPs y tablas de los scripts del grupo. Si
+  hay coincidentes, incluí en el mismo pedido de ok una **alerta destacada** con los filtros usados,
+  cada `codScript` y su objeto, y que aplicar esa migración después pisaría el cambio del change (o
+  que el cambio puede salir en conflicto de hash al subirlo al archivar). El desarrollador puede dar
+  el ok igual, aplicar antes la migración desde la GUI de ClienteFlutterMigraciones o no confirmar.
+  Sin coincidentes pero con pendientes (`scriptsTotal > 0`), una línea con la cantidad total; al día,
+  nada; herramienta no disponible, una línea. La alerta no bloquea ni cambia qué se confirma.
 - Mostrá todos los `.sql` del change en `pendientes/`, releídos del disco (no de memoria), completos y
   en orden (`NN`), e indicá la **base destino** (alias y archivo, de `list-databases`) y el modo
   (agente o manual). El ok vale para esa base: otra base es otro grupo y otro ok.
@@ -171,7 +180,10 @@ No se "prueba a ver si anda" con una escritura.
   texto. Sacá las sentencias con `<scripts>\partir-sql.ps1 -Script <script>` (o `-Sentencia <i>`
   para una sola) y enviá su salida tal cual: no las copies a mano del archivo.
 - Una sentencia por llamada a `execute-query`, con `base` = la base destino en **todas** las llamadas
-  (nunca la activa implícita), esperando cada resultado. Nunca `execute-batch-queries`
+  (nunca la activa implícita), y `change` = el nombre del change (también en los rollback; ver
+  "Trazabilidad" en `_shared/migraciones.md`: sin soporte en el schema, no se manda), esperando
+  cada resultado. Así el DDL queda en `DB_AUDITORIA_CAMBIOS` con su change y `jkmate-archive` puede
+  subirlo al repositorio de migraciones. Nunca `execute-batch-queries`
   para DDL: corre en paralelo, con commit por sentencia y sin cortar ante un error.
 - Ante el primer error: detenete (ni sentencias ni scripts restantes), no reintentes, y reportá qué
   quedó aplicado, qué sentencia falló y el error textual. No hay rollback: decí explícitamente que la
@@ -202,7 +214,8 @@ fecha) sin sacarlo de `rollback/`. La task se marca `- [x]` recién después del
 Aplica si falló 4.1, ante un `SECURITY_ERROR`, o para scripts de changes anteriores que ya estaban en
 `pendientes/`. Con la confirmación de 4.2 hecha, indicale al desarrollador qué scripts correr y en qué
 orden, contra qué base (y qué sentencias ya estaban aplicadas, si venís de un fallo). Movelos a
-`aplicados/` (`Por: manual`) recién cuando confirme que los corrió.
+`aplicados/` (`Por: manual`) recién cuando confirme que los corrió. Lo que corre a mano queda en
+`DB_AUDITORIA_CAMBIOS` sin change: `jkmate-archive` ofrece adoptarlo antes de subir la migración.
 
 ### 4.6 Tasks que dependen de un objeto de BD
 
@@ -237,7 +250,9 @@ Al resumen de `openspec-apply-change` (sin recortarlo) sumale:
 - Ningún script se ejecuta (ni se pide ejecutar) sin el ok explícito sobre el grupo mostrado con su
   contenido actual.
 - El agente ejecuta SQL solo con `firebird` conectado y `ALLOW_RAW_SQL=true` (4.1), siempre con `base`
-  explícita = base destino; ante la duda, manual.
+  explícita = base destino y `change` = el change; ante la duda, manual.
+- Nunca se aplica un script del repositorio de migraciones: eso se hace desde la GUI de
+  ClienteFlutterMigraciones.
 - Solo el contenido confirmado, una sentencia por `execute-query`, en orden y parando al primer
   error. Nunca un workaround ante `SECURITY_ERROR`.
 - Ningún script destructivo sobre algo existente se ejecuta sin su respaldo en `rollback/`.

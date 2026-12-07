@@ -102,6 +102,10 @@ Para "¿el SP de honduras es igual al de desarrollo?" o "¿qué le falta a la co
   guarda en `pendientes/` ni se mueve nada a `aplicados/`.
 - Las bases de clientes reales se actualizan fuera de este flujo (instalación/actualizador). Los
   skills solo **listan** qué scripts hay que llevarles (`jkmate-archive`).
+- **Parámetro `change`, login y migraciones**: las bases del registro tienen FirebirdMigraciones
+  (`DB_AUDITORIA_CAMBIOS`). Cuándo se manda `change` en `execute-query`, el `login` de cada base en
+  el registro, la conexión de cada base (`migraciones-conexion.md`) y la consulta/subida con
+  ClienteFlutterMigraciones: `_shared/migraciones.md`.
 
 ## Catálogo y código fuente de la base (MCP de conocimiento)
 

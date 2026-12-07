@@ -1,0 +1,17 @@
+# Conexiones de ClienteFlutterMigraciones por base
+
+Copiar a `migraciones-conexion.md` (local, gitignorado) y completar. Lo leen los skills `jkmate-*` para
+consultar migraciones pendientes (`--pendientes`) y subir la migración de un change (`--subir`); ver
+`.claude/skills/_shared/migraciones.md`.
+
+- **Base**: alias del registro de bases de mcpFirebird (`list-databases`).
+- **Conexión**: nombre de la conexión **Cliente** configurada en ClienteFlutterMigraciones que apunta
+  a ese mismo `.fdb`. Si no sabés los nombres, correr el modo consola con una conexión inexistente:
+  el error lista las disponibles.
+- Una base sin fila no tiene migraciones: los skills avisan en una línea y siguen.
+- No poner bases de producción: desde ellas no se suben migraciones.
+
+| Base | Conexión |
+|---|---|
+| honduras | HONDURAS-ANDRES |
+| tepic | TEPIC-ANDRES |

@@ -124,6 +124,14 @@ inserte datos:
 - No agregues una task de "ejecutar el script": ejecutarlo, con la confirmación del programador, es
   parte de `jkmate-apply`.
 
+### 5b. Migraciones pendientes que tocan el change
+
+Con los scripts ya escritos, consultá según `.claude/skills/_shared/migraciones.md` ("Consultar los
+scripts pendientes de la base"), contra la base del change, con las tablas y SPs de sus scripts en
+`pendientes/` (sin scripts de BD, sin filtros). Guardá los coincidentes y los filtros usados para el
+Resultado (paso 11). Si el desarrollador corrige los filtros, repetí la consulta. Sin coincidentes
+(código `2`), el Resultado no agrega nada; herramienta no disponible, una línea.
+
 ## 6. Impacto de objetos existentes modificados (obligatorio si aplica)
 
 Si el change modifica (no crea) un SP, tabla/columna, vista, trigger o una unidad Delphi compartida,
@@ -223,6 +231,10 @@ Al resumen de `openspec-propose` (sin recortarlo) sumale:
 - Compilaciones previstas (proyecto + variante).
 - Convenciones consultadas.
 - Consumidores agregados a `Impact`, destacando los de riesgo ALTO y los del core.
+- **Migraciones pendientes que tocan el change** (paso 5b, solo si hubo coincidentes): el aviso con
+  la base, los filtros usados, cada `codScript` con sus objetos coincidentes y el total de
+  pendientes, y la recomendación de aplicarlos desde la GUI de ClienteFlutterMigraciones antes de
+  implementar y de revisar si el SQL propuesto parte de la versión vigente del objeto.
 - **git, solo esta propuesta**: ofrecé commitearla y subirla para que el equipo vea en qué está cada
   uno y quede respaldada. Rutas: `openspec/changes/<name>/`, `db-scripts/<name>/` y los `.md` de
   `docs/` de este ticket o change generados en la conversación (validación, exploración), solo las
