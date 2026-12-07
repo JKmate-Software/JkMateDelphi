@@ -51,6 +51,9 @@ Cómo pasar del nombre que da el cliente a la unidad `.pas`/`.dfm`:
 - `jkmate-apply`: implementa las tasks (edición ANSI, compilación con dcc32, scripts de BD).
 - `jkmate-update`: revisar un change existente. `jkmate-archive`: sincronizar specs y archivar.
 - `jkmate-client-validate` / `jkmate-client-quote`: documentos para el cliente.
+- `jkmate-client-report` (plugin `flujo-openspec-jkmate`): informes de lo realizado para un cliente
+  en un período. Lo propio de este repo lo lee de `.claude/repo/` (`contexto.md` y
+  `jkmate-client-report/`); las mejoras generales se anotan en `.claude/repo/propuestas-plugin.md`.
 - `crear-tarea-dev`: cargar una tarea interna en el sistema de tickets.
 
 No editar código de `VCSN/` para un change que todavía no tiene sus artefactos de planificación.
