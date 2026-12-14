@@ -18,8 +18,8 @@ un change.
   alguno de los dos, pedilo; no lo inventes.
 - Ubicá el formulario según `.claude/skills/_shared/ubicar-en-vcsn.md` (por título de menú, Caption o
   nombre de unidad) y, si hay más de un candidato razonable, confirmalo.
-- Si hay número de ticket, podés traer el texto real según "Traer un ticket" de
-  `.claude/skills/_shared/tickets-y-tareas.md`; si no, seguí con lo que te dieron. Anotá el cliente:
+- Si hay número de ticket, podés traer el texto real según "Traer un ticket" de la skill
+  `tickets-jkmate-mcp`; si no, seguí con lo que te dieron. Anotá el cliente:
   define la variante `{$IFDEF}` y la base donde verificar.
 - Si existe `docs/explorations/<ticket>-*-validacion.md` (de `jkmate-ticket-validate`), partí de la
   necesidad y la alternativa recomendada o confirmada, no del pedido literal. Si no existe, seguí sin

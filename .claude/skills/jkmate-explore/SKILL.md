@@ -11,22 +11,22 @@ description: >-
 
 Capa sobre `openspec-explore`: trae el ticket real y el código real para que la exploración arranque
 con el problema tal cual lo reportó el cliente, no con un resumen de memoria. Todo lo de tickets
-está en `.claude/skills/_shared/tickets-y-tareas.md`.
+está en la skill `tickets-jkmate-mcp` (plugin `mcp-integraciones-jkmate`).
 
 ## 1. Punto de partida
 
-- **Número de ticket** (`COD_RECLAMO` / `NRO_TICKET`, ej. "explorá el ticket 4521"): paso 2.
+- **Número de ticket** (ej. "explorá el ticket 4521"): paso 2.
 - **Descripción libre**: preguntá si corresponde a un ticket ya cargado (pedí el número, o buscalo con
-  `listar_tickets` si te da pistas y confirmalo). Si no hay ticket, pasá al paso 3 con la descripción
+  `buscar_tickets` si te da pistas y confirmalo). Si no hay ticket, pasá al paso 3 con la descripción
   tal cual como brief.
 - **Ni número ni descripción**: pedí uno de los dos; no busques "el último ticket".
 
 ## 2. Traer el ticket y armar el brief
 
-Seguí "Traer un ticket" de `_shared/tickets-y-tareas.md`. Si el ticket no existe, avisá y pará.
-
-Si es el arranque del ciclo para ese ticket y hay tarea, recordá en una línea pasarla a **En curso**
-en el portal (ver "Tablero de tareas y cierre de tickets" del mismo documento).
+Seguí "Traer un ticket" de la skill `tickets-jkmate-mcp`. Si el ticket no existe, avisá y pará.
+El **cliente** del ticket define la variante de compilación (`{$IFDEF}`) y la base donde verificar el
+comportamiento real (ver `_shared/ubicar-en-vcsn.md` y `_shared/firebird-mcp.md`): anotalo en el
+brief.
 
 Si existe `docs/explorations/<ticket>-*-validacion.md` (de `jkmate-ticket-validate`), sumalo al brief:
 explorá la necesidad y la alternativa recomendada o confirmada, no el pedido literal. Si no existe,
@@ -82,5 +82,5 @@ tocar el objeto compartido o aislar la lógica nueva? La clasificación de riesg
 Cuando alguien ya podría escribir criterios de aceptación con lo que hay (se haya creado un change o
 no), ofrecé sin forzar cargar la tarea con `crear-tarea-dev`. Si acepta, pasale el brief, lo que
 cristalizó (el change o el resumen del alcance), las unidades Delphi y SPs ubicados, y el número de
-ticket si hay, para que quede asociado vía `NRO_TICKET`. No lo ofrezcas mientras el problema todavía
+ticket si hay, para que quede asociado vía `ticketId`. No lo ofrezcas mientras el problema todavía
 no está entendido.

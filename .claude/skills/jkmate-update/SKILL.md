@@ -26,10 +26,7 @@ Guardá el contenido actual de las secciones de alcance de `proposal.md` (objeti
 alcance, criterios de aceptación, unidades/módulos/variante, objetos de BD, `Impact`) y las decisiones
 relevantes de `design.md`. Es la base para comparar en los pasos 4 y 5.
 
-Leé también las líneas de trazabilidad de `proposal.md` (ver
-`.claude/skills/_shared/tickets-y-tareas.md`). Si la revisión viene de cambios que pidió el cliente
-al probar y hay tarea, recordá en una línea volverla a **En curso** en el portal (ver "Tablero de
-tareas y cierre de tickets" del mismo documento).
+Leé también las líneas de trazabilidad de `proposal.md` (ver la skill `jkmate-tickets-ciclo`).
 
 ## 3. Revisión
 
@@ -63,12 +60,13 @@ foto del paso 2.
 ## 6. Ofrecer reflejarlo en la tarea
 
 Si fue material, mostrá un resumen antes/después y preguntá si quiere reflejarlo en la tarea. Si solo
-había ticket, pedí el `COD_ASIGNACION_JK3` de la tarea cargada para ese ticket. Con su ok, una de dos
-(ver "Acciones sobre tareas y tickets" de `_shared/tickets-y-tareas.md`):
+había ticket, buscá la tarea del ticket con `buscar_tareas` (`ticketId`) y, si hay más de una,
+preguntá cuál. Con su ok, una de dos (ver "Escrituras" de la skill `tickets-jkmate-mcp`):
 
-- **Editar** con `editar_tarea`: partí de la `DESCRIPCION` actual, respetando la estructura de
-  `crear-tarea-dev`, y mostrá la versión nueva completa o el diff por sección.
-- **Comentar** con `agregar_comentario_tarea`: el resumen antes/después, sin tocar la descripción.
+- **Editar** con `modificar_tarea` (`descripcion`): partí de la descripción actual (`obtener_tarea`),
+  respetando la estructura de `crear-tarea-dev`, y mostrá la versión nueva completa o el diff por
+  sección, previsualizando.
+- **Comentar** con `registrar_avance_tarea`: el resumen antes/después, sin tocar la descripción.
 
 Si no quiere, no insistas.
 

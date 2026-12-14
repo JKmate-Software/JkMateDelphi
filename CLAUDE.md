@@ -128,12 +128,11 @@ Detalle de uso en `.claude/skills/_shared/firebird-mcp.md`.
 - **`conocimiento-jkmate-mcp`**: catálogo de tablas/SPs/formularios, dependencias y manuales.
 - **`asistente-jakemate-local`**: sus `form_*` son de formularios JK3 web (solo para análisis de
   impacto); para SPs e índices de una base, preferir `firebird`.
-- **`tickets-jkmate-mcp`**: tickets y tareas (`.claude/skills/_shared/tickets-y-tareas.md`). Por
-  ahora los skills no mueven tareas en el tablero ni cambian el estado de tickets: lo hace el
-  desarrollador en el portal; los skills solo lo recuerdan y comentan con confirmación. Identifica
-  al dueño de la cuenta de Claude, que puede ser compartida: ante "a mí / mis / mi" (crear o listar
-  tareas) usar `JKMATE_COD_DESARROLLADOR` de `.env` explícito, nunca la omisión del parámetro ni
-  `user_info` (detalle en "Quién es yo" de ese archivo).
+- **`tickets-jkmate-mcp`** (v2): tickets y tareas. La mecánica (quién es "yo" con
+  `JKMATE_COD_DESARROLLADOR` del `.env`, previsualizar y confirmar, estados con ok, charset) está en
+  la skill `tickets-jkmate-mcp` del plugin `mcp-integraciones-jkmate`, que también trae
+  `crear-tarea-dev`. La trazabilidad en `proposal.md` y los mensajes de inicio y cierre, en
+  `jkmate-tickets-ciclo` del plugin `flujo-openspec-jkmate`.
 
 Exploración acotada: ante algo sin pista clara, 1 o 2 búsquedas con la mejor hipótesis y, si no
 aparece, parar y preguntar.
